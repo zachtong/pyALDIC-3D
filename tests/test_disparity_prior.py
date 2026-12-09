@@ -34,12 +34,15 @@ def _grid() -> np.ndarray:
     return np.column_stack([xs.ravel(), ys.ravel()])
 
 
-def _rig() -> StereoRig:
-    # Rectified rig: R = I, T along x -> epipolar lines are image rows.
-    intr = CameraIntrinsics(fx=2000.0, fy=2000.0, cx=W / 2, cy=H / 2)
+def _rig(h: int = H) -> StereoRig:
+    # Rectified rig: R = I, T along x -> epipolar lines are image rows. With
+    # X_R = X_L + T and T = +150 mm along x, a point in front of both cameras
+    # appears 150 f / Z px further RIGHT in the right image: the positive
+    # disparities these synthetic pairs use.
+    intr = CameraIntrinsics(fx=2000.0, fy=2000.0, cx=W / 2, cy=h / 2)
     return StereoRig(
         cameras={"L": intr, "R": intr},
-        extrinsics={("L", "R"): (np.eye(3), np.array([-150.0, 0.0, 0.0]))},
+        extrinsics={("L", "R"): (np.eye(3), np.array([150.0, 0.0, 0.0]))},
     )
 
 
@@ -86,6 +89,57 @@ def test_matches_off_the_epipolar_line_are_rejected():
     pts = _grid()
     assert estimate_disparity_prior(left, right, pts, rig=_rig()) is None
     assert estimate_disparity_prior(left, right, pts) is not None  # no rig: accepted
+
+
+def test_a_copy_off_the_epipolar_line_does_not_capture_the_probes():
+    # Whole-image matching locks onto an exact copy of the ROI that sits off the
+    # epipolar rows (NCC 1.0 beats the true, interpolated match) and the rig
+    # check then rejects every probe. The epipolar search never sees the copy.
+    h = 800
+    rng = np.random.default_rng(13)
+    left = gaussian_filter(rng.random((h, W)), 2.0)
+    left = 20 + 200 * (left - left.min()) / (left.max() - left.min())
+    yy, xx = np.mgrid[0:h, 0:W].astype(np.float64)
+    right = map_coordinates(left, [yy, xx - 170.0], order=3, mode="nearest")
+    right[500:680, 140:520] = left[120:300, 140:520]  # the decoy, 380 rows down
+    rig = _rig(h)
+    prior = estimate_disparity_prior(left, right, _grid(), rig=rig)
+    assert prior is not None and prior.n_accepted >= 4
+    assert abs(prior.median[0] - 170) <= 1 and abs(prior.median[1]) <= 1
+
+
+def test_consensus_recovers_the_field_when_most_best_peaks_are_wrong():
+    from al_dic_3d.matching.disparity_prior import _consensus
+
+    rng = np.random.default_rng(2)
+    probes = np.column_stack([rng.uniform(100, 500, 16), rng.uniform(100, 300, 16)])
+
+    def truth(p):
+        return np.column_stack([-670 + 0.05 * (p[:, 0] - 300), 18 + 0.01 * p[:, 1]])
+
+    true_d = truth(probes)
+    candidates = []
+    for i, d in enumerate(true_d):
+        wrong = [d + rng.uniform(-900, 900, 2) for _ in range(2)]
+        if i < 9:  # the true match is among the candidates, but ranked last
+            candidates.append(
+                [(wrong[0], 0.7), (wrong[1], 0.65), (d + rng.normal(0, 0.5, 2), 0.45)]
+            )
+        else:  # no true candidate at all
+            candidates.append([(wrong[0], 0.7), (wrong[1], 0.6)])
+    keep, chosen = _consensus(probes, candidates)
+    assert keep[:9].all() and not keep[9:].any()
+    assert np.abs(chosen[keep] - true_d[keep]).max() < 2.0
+
+
+def test_inconsistent_candidates_give_no_consensus():
+    from al_dic_3d.matching.disparity_prior import _consensus
+
+    rng = np.random.default_rng(4)
+    probes = np.column_stack([rng.uniform(100, 500, 16), rng.uniform(100, 300, 16)])
+    candidates = [[(rng.uniform(-900, 900, 2), 0.6) for _ in range(3)] for _ in range(16)]
+    keep, _ = _consensus(probes, candidates)
+    assert not keep.any()
 
 
 def test_a_textureless_scene_gives_no_prior():
