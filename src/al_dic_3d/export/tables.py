@@ -129,10 +129,6 @@ def selected_arrays(result: RunResult, fields: list[str]) -> dict[str, np.ndarra
         # Displacement in the axes its strain is reported in (same frame per node).
         arrays["strain_frames"] = np.asarray(frames, dtype=np.float64)
         arrays["U_strain_frame"] = np.einsum("kni,nij->knj", rec.displacement, frames)
-    focal = (result.meta or {}).get("left_focal_px")
-    if focal:
-        # Left-camera scale at each reference point: displacement_mm / mm_per_px = px.
-        arrays["mm_per_px"] = rec.points[0][:, 2] / float(focal)
     packed = (result.meta or {}).get("roi_nodes")
     if isinstance(packed, str):
         from al_dic_3d.export.params import unpack_node_mask

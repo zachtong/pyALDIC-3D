@@ -1,10 +1,9 @@
-"""Displacement in the strain's own axes, and the pixel scale (hydrogel post-processing).
+"""Displacement in the strain's own axes (hydrogel post-processing).
 
 U, V, W are left-camera components while the strain is reported in each node's
 tangent frame (y pointing up the image); the hydrogel figures needed both in
-one frame, and the displacement in pixels. A strain result now carries the
-per-node frames it used, and exports add the displacement in those frames and
-each node's mm-per-pixel scale.
+one frame. A strain result now carries the per-node frames it used, and exports
+add the displacement in those frames.
 """
 
 from __future__ import annotations
@@ -41,7 +40,7 @@ def test_local_frames_follow_the_strain_coordinate_modes():
     assert np.allclose(local_frames(ref_2d, p0, 16.5, coordinate="specific", specimen_R=r), r)
 
 
-def test_strain_result_carries_its_frames_and_the_export_adds_frame_and_pixel_data():
+def test_strain_result_carries_its_frames_and_the_export_adds_the_framed_displacement():
     from al_dic_3d.export.tables import selected_arrays
     from al_dic_3d.runner import RunResult
 
@@ -59,10 +58,10 @@ def test_strain_result_carries_its_frames_and_the_export_adds_frame_and_pixel_da
         correspondence=None,
         reconstruction=rec,
         strain=strain,
-        meta={"left_focal_px": 3700.0},
+        meta={},
     )
     arrays = selected_arrays(result, ["U"])
     expected = np.einsum("kni,nij->knj", rec.displacement, strain.frames)
     np.testing.assert_allclose(arrays["U_strain_frame"], expected)
     np.testing.assert_allclose(arrays["strain_frames"], strain.frames)
-    np.testing.assert_allclose(arrays["mm_per_px"], p0[:, 2] / 3700.0)
+    assert "mm_per_px" not in arrays

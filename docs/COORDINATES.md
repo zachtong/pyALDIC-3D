@@ -113,6 +113,3 @@ the test.
   `strain_frames` `(n_pts, 3, 3)` (columns `x̂, ŷ, ẑ` per node) and
   `U_strain_frame` `(n_frames, n_pts, 3)` — the displacement projected onto each
   node's strain axes (mm), i.e. the components that belong with that node's strain.
-- **Pixels**: exports carry `mm_per_px` `(n_pts,)` = reference depth `Z` / left
-  focal length (`meta["left_focal_px"]`); dividing a displacement in mm by it gives
-  the equivalent left-image pixels at that point.
