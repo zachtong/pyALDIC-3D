@@ -145,6 +145,22 @@ son écart de corrélation ne dépasse pas cette valeur. Par défaut 0,6
     </message>
     <message>
         <location filename="../../gui/widgets/advanced_section.py" line="124"/>
+        <source>Weak-match check: a left/right match whose correlation mismatch
+is above the Stereo check but at most this value is kept when
+its 3D point lies on the surface of the stronger matches around
+it. Default 1.0; 0 keeps only the Stereo check.</source>
+        <translation>Contrôle des appariements faibles : un appariement gauche-droite dont l'écart
+de corrélation dépasse le contrôle stéréo sans excéder cette valeur est conservé
+si son point 3D se trouve sur la surface des appariements plus forts qui
+l'entourent. Par défaut 1,0 ; 0 n'applique que le contrôle stéréo.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <source>Weak-match check</source>
+        <translation>Contrôle des appariements faibles</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="135"/>
         <source>Epipolar limit: a left/right match must lie within this many
 pixels of the line the calibration predicts. Default 2 px;
 raise it only for a poor calibration; 0 turns the check off.</source>
@@ -153,12 +169,12 @@ de ce nombre de pixels de la droite prévue par l'étalonnage. Par défaut 2 px 
 augmentez-la seulement pour un étalonnage médiocre ; 0 désactive le contrôle.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="141"/>
         <source>Epipolar limit</source>
         <translation>Limite épipolaire</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="140"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="151"/>
         <source>off</source>
         <translation>désactivé</translation>
     </message>
@@ -1967,7 +1983,7 @@ DROITE ou cliquez</translation>
     </message>
     <message>
         <location filename="../../gui/panels/left_sidebar.py" line="117"/>
-        <location filename="../../gui/panels/left_sidebar.py" line="709"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="716"/>
         <source>No images loaded</source>
         <translation>Aucune image chargée</translation>
     </message>
@@ -2170,7 +2186,7 @@ Par défaut 1 (léger) ; 3 est fort — détails de bord plus fins mais beaucoup
         <translation>Niveau de raffinage</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="603"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="610"/>
         <source>Half-width (pixels) of the temporal FFT integer search that seeds
 each per-frame match. Set comfortably larger than the expected
 inter-frame motion; with Auto-expand on (default) the engine can
@@ -2182,7 +2198,7 @@ activée (par défaut), le moteur peut agrandir la recherche au-delà de
 cette valeur lorsqu'un pic atteint le bord.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="619"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="626"/>
         <source>Current images: the engine starts the FFT search clamped to
 {0} px (max(10, min(H, W) / 4 - subset)); Auto-expand can grow
 it to {1} px (max(32, min(H, W) / 2)) on clipped peaks.</source>
@@ -2192,7 +2208,7 @@ l'extension automatique peut la porter à {1} px
 (max(32, min(H, W) / 2)).</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="615"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="622"/>
         <source>Current images: values above {0} px cannot widen the search
 (the window is clamped at the image borders).</source>
         <translation>Images actuelles : au-delà de {0} px la recherche ne s'élargit plus
@@ -2231,7 +2247,7 @@ donc pas être retenu. 15 px par défaut ; jamais plus étroite que la
 Limite épipolaire ; 0 cherche plutôt dans une fenêtre carrée.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="597"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="604"/>
         <source>How far (pixels) the left-to-right stereo match searches around
 each node&apos;s expected position: along the epipolar line, or in a
 square window when the Epipolar Band is off. Set it larger than
@@ -2243,7 +2259,7 @@ est désactivée. À choisir plus grande que l'erreur attendue sur cette
 position.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="648"/>
         <source>Inactive with the current Initial Guess / Tracking Mode: with
 Previous frame in Accumulative mode every frame starts from the
 previous result and no FFT runs, so this control has no effect.</source>
@@ -2252,37 +2268,37 @@ previous result and no FFT runs, so this control has no effect.</source>
 précédent et aucune FFT n'est exécutée ; ce réglage est sans effet.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="656"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="663"/>
         <source>No images found in {0}</source>
         <translation>Aucune image trouvée dans {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>left camera</source>
         <translation>caméra gauche</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>right camera</source>
         <translation>caméra droite</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="667"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="674"/>
         <source>This folder holds both cameras ({0}): using its {1} images for the {2}</source>
         <translation>Ce dossier contient les deux caméras ({0}) : ses {1} images sont utilisées pour la {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="678"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="685"/>
         <source>{0}: {1} images from {2}</source>
         <translation>{0} : {1} images depuis {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="714"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
         <source>Paired: {0} frames per camera</source>
         <translation>Appairé : {0} images par caméra</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="720"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="727"/>
         <source>Mismatch: {0} left vs {1} right</source>
         <translation>Discordance : {0} à gauche contre {1} à droite</translation>
     </message>

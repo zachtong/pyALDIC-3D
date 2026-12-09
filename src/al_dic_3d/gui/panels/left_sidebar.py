@@ -504,8 +504,14 @@ class LeftSidebar3D(PairActionsMixin, QWidget):
         self._row_labels += widget.row_labels
         self._gate_spin = widget.gate_spin
         self._stereo_znssd_spin = widget.stereo_znssd_spin
+        self._stereo_weak_spin = widget.stereo_weak_spin
         self._epipolar_spin = widget.epipolar_spin
-        for spin in (self._gate_spin, self._stereo_znssd_spin, self._epipolar_spin):
+        for spin in (
+            self._gate_spin,
+            self._stereo_znssd_spin,
+            self._stereo_weak_spin,
+            self._epipolar_spin,
+        ):
             spin.valueChanged.connect(self._apply_params)
         self._strategy_combo = widget.strategy_combo
         self._admm_spin = widget.admm_spin
@@ -557,6 +563,7 @@ class LeftSidebar3D(PairActionsMixin, QWidget):
         draft.refinement_level = int(self._refine_level_spin.value())
         draft.temporal_gate_znssd = float(self._gate_spin.value())
         draft.stereo_znssd_max = float(self._stereo_znssd_spin.value())
+        draft.stereo_weak_znssd_max = float(self._stereo_weak_spin.value())
         draft.stereo_epipolar_max_px = float(self._epipolar_spin.value())
         self.controller.state.mark_dirty()
         self._update_search_tooltips()  # winsize feeds the search-cap formulas
@@ -754,6 +761,7 @@ class LeftSidebar3D(PairActionsMixin, QWidget):
             self._refine_level_spin,
             self._gate_spin,
             self._stereo_znssd_spin,
+            self._stereo_weak_spin,
             self._epipolar_spin,
             self._calib_format,
         )
@@ -783,6 +791,7 @@ class LeftSidebar3D(PairActionsMixin, QWidget):
         self._refine_level_spin.setValue(draft.refinement_level)
         self._gate_spin.setValue(float(draft.temporal_gate_znssd))
         self._stereo_znssd_spin.setValue(float(draft.stereo_znssd_max))
+        self._stereo_weak_spin.setValue(float(getattr(draft, "stereo_weak_znssd_max", 1.0)))
         self._epipolar_spin.setValue(float(draft.stereo_epipolar_max_px))
         self._calib_format.setCurrentText(draft.calibration_format)
         for w in widgets:

@@ -39,7 +39,12 @@ from al_dic_3d.matching.diagnostics import (
 from al_dic_3d.matching.mesh_cover import reference_frames, right_cover_roi
 from al_dic_3d.matching.primitives import make_dicpara
 from al_dic_3d.matching.right_roi import right_camera_masks, rim_width
-from al_dic_3d.matching.stereo import accept_field, search_band_px, stereo_match_pair
+from al_dic_3d.matching.stereo import (
+    WEAK_RADIUS_STEPS,
+    accept_field,
+    search_band_px,
+    stereo_match_pair,
+)
 from al_dic_3d.matching.strategies._common import (
     bbox_roi,
     effective_seed_points,
@@ -318,6 +323,8 @@ class TrackBothStrategy:
             znssd_max=cfg.stereo_znssd_max,
             epipolar_max_px=cfg.stereo_epipolar_max_px,
             stats=stereo_stats,
+            weak_znssd_max=cfg.stereo_weak_znssd_max,
+            weak_radius_px=WEAK_RADIUS_STEPS * self.winstepsize,
         )
         right_pts = disp.right_pts  # (n_pts, 2); NaN where the stereo link failed
         base_valid = disp.valid  # (n_pts,)
@@ -566,6 +573,7 @@ class TrackBothStrategy:
                 note=stereo_note,
                 rejected=(n_rej_z, n_rej_e),
                 epipolar_median_px=stereo_stats.get("epipolar_median_px"),
+                rescued=stereo_stats.get("weak_rescued", 0),
             ),
             *temporal_rows("L", tf_L),
             *temporal_rows("R", tf_R),

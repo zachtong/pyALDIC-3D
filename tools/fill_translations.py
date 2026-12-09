@@ -5160,6 +5160,10 @@ for _loc, _entries in _load_batch_file("i18n_batch_fill.py").items():
 for _loc, _entries in _load_batch_file("i18n_batch_fft.py").items():
     TRANSLATIONS[_loc].update(_entries)
 
+# Weak-match check (stereo links rescued by surface consistency).
+for _loc, _entries in _load_batch_file("i18n_batch_weak.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
 
 def main() -> int:
     ok = True

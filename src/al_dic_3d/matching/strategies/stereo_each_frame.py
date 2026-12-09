@@ -37,6 +37,7 @@ from al_dic_3d.matching.diagnostics import (
 )
 from al_dic_3d.matching.primitives import make_dicpara, match_points
 from al_dic_3d.matching.stereo import (
+    WEAK_RADIUS_STEPS,
     accept_field,
     accept_links,
     search_band_px,
@@ -229,6 +230,8 @@ class StereoEachFrameStrategy:
                     znssd_max=cfg.stereo_znssd_max,
                     epipolar_max_px=cfg.stereo_epipolar_max_px,
                     stats=stereo_stats,
+                    weak_znssd_max=cfg.stereo_weak_znssd_max,
+                    weak_radius_px=WEAK_RADIUS_STEPS * self.winstepsize,
                 )
                 d_k, znssd_k, valid_s = field.d, field.znssd, field.valid
                 diag += stereo_rows(
@@ -236,6 +239,7 @@ class StereoEachFrameStrategy:
                     note=stereo_note,
                     rejected=(n_rz, n_re),
                     epipolar_median_px=stereo_stats.get("epipolar_median_px"),
+                    rescued=stereo_stats.get("weak_rescued", 0),
                 )
                 if not valid_s.any():
                     raise NoStereoLinksError(

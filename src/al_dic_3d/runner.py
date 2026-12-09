@@ -131,6 +131,7 @@ class RunConfig:
     # Stereo-link acceptance (fix batch V, H4): reject converged-but-wrong L->R
     # links above this ZNSSD or further than this from their epipolar line (px).
     stereo_znssd_max: float = 0.6
+    stereo_weak_znssd_max: float = 1.0
     stereo_epipolar_max_px: float = 2.0
     # Frame-1 stereo seed search: half-width (px) of the epipolar band scanned
     # along each point's line, ``stereo_search`` long; 0 = square window.
@@ -290,6 +291,7 @@ def load_config(path: str | Path) -> RunConfig:
         seed_points=seed_points,
         temporal_gate_znssd=float(match.get("temporal_gate_znssd", 1.0)),
         stereo_znssd_max=float(match.get("stereo_znssd_max", 0.6)),
+        stereo_weak_znssd_max=float(match.get("stereo_weak_znssd_max", 1.0)),
         stereo_epipolar_max_px=float(match.get("stereo_epipolar_max_px", 2.0)),
         stereo_band_px=band_px,
         parallel_cameras=bool(match.get("parallel_cameras", False)),
@@ -599,6 +601,7 @@ def run_pipeline(
         seed_point=cfg.seed_point,
         seed_points=tuple(getattr(cfg, "seed_points", ()) or ()),
         stereo_znssd_max=float(cfg.stereo_znssd_max),
+        stereo_weak_znssd_max=float(cfg.stereo_weak_znssd_max),
         stereo_epipolar_max_px=float(cfg.stereo_epipolar_max_px),
         stereo_band_px=float(cfg.stereo_band_px),
         complete_partial_prefix=bool(complete_partial),
@@ -751,6 +754,7 @@ def run_pipeline(
             "admm_max_iter": int(cfg.admm_max_iter),
             "temporal_gate_znssd": float(cfg.temporal_gate_znssd),
             "stereo_znssd_max": float(cfg.stereo_znssd_max),
+            "stereo_weak_znssd_max": float(cfg.stereo_weak_znssd_max),
             "stereo_epipolar_max_px": float(cfg.stereo_epipolar_max_px),
             "stereo_band_px": float(cfg.stereo_band_px),
             "roi": [int(v) for v in cfg.roi],

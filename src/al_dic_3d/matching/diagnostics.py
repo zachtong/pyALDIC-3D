@@ -96,8 +96,13 @@ def stereo_rows(
     note: str = "frame-1 stereo match",
     rejected: tuple[int, int] = (0, 0),
     epipolar_median_px: float | None = None,
+    rescued: int = 0,
 ) -> list[dict]:
     """The cross-camera stereo match row (NCC seed + IC-GN reject count).
+
+    ``rescued`` weak links (above the ZNSSD ceiling, kept because their 3D point
+    lies on the surface of the strong links) are named in the note and ride as
+    ``n_weak_rescued``.
 
     ``rejected`` = ``(n_znssd, n_epipolar)`` links the acceptance check removed
     after IC-GN converged (fix batch V); they count as the row's ``n_gated``, are
@@ -111,12 +116,16 @@ def stereo_rows(
     n_z, n_e = int(rejected[0]), int(rejected[1])
     if n_z or n_e:
         note = f"{note}; rejected {n_z} (ZNSSD) + {n_e} (epipolar)"
+    if rescued:
+        note = f"{note}; kept {int(rescued)} weaker links on the surface"
     n_valid = int(disp.valid.sum())
     row = frame_row(disp.frame_idx, "stereo", n, n_valid, n_gated=n_z + n_e, note=note)
     if n_z or n_e:
         row = {**row, "n_znssd": n_z, "n_epipolar": n_e}
     if epipolar_median_px is not None:
         row = {**row, "epipolar_median_px": round(float(epipolar_median_px), 3)}
+    if rescued:
+        row = {**row, "n_weak_rescued": int(rescued)}
     return [row]
 
 

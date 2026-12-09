@@ -117,6 +117,7 @@ class ProjectDraft:
     # section (they were TOML-only). Defaults match RunConfig.
     temporal_gate_znssd: float = 1.0  # honesty gate; <= 0 disables
     stereo_znssd_max: float = 0.6  # stereo-link correlation ceiling
+    stereo_weak_znssd_max: float = 1.0  # weak links kept if on the surface
     stereo_epipolar_max_px: float = 2.0  # stereo-link epipolar ceiling (px)
     # P3.6 opt-in: run the two temporal tracks concurrently (track_both).
     # Deliberately NOT in _RESULT_FIELDS — results are identical either way,
@@ -169,6 +170,7 @@ class ProjectDraft:
         "fft_auto_expand",
         "temporal_gate_znssd",
         "stereo_znssd_max",
+        "stereo_weak_znssd_max",
         "stereo_epipolar_max_px",
         "refine_inner",
         "refine_outer",
@@ -365,6 +367,7 @@ class ProjectDraft:
             fft_auto_expand=self.fft_auto_expand,
             temporal_gate_znssd=float(self.temporal_gate_znssd),
             stereo_znssd_max=float(self.stereo_znssd_max),
+            stereo_weak_znssd_max=float(self.stereo_weak_znssd_max),
             stereo_epipolar_max_px=float(self.stereo_epipolar_max_px),
             parallel_cameras=self.parallel_cameras,
             refine_inner=self.refine_inner,
