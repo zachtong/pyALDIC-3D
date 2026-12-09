@@ -37,15 +37,13 @@ def test_fft_controls_active_truth_table():
         points = [(100.0, 100.0)] if placed else []
         return ProjectDraft(reference_mode=mode, init_guess=guess, seed_points=points)
 
-    # Accumulative + seed (a point placed) / previous: external mesh + non-None
-    # U0 -> engine never runs FFT -> knobs inert.
-    assert not fft_controls_active(draft("accumulative", "seed"))
-    assert not fft_controls_active(draft("accumulative", "previous"))
-    # Starting Points with NO point placed falls back to FFT at run time, so the
-    # knobs are live (fix batch V: they were greyed out exactly then).
+    # al-dic >= 1.2: Starting Points and FFT run the engine's FFT search on every
+    # frame, so the knobs are live in both, point placed or not.
+    assert fft_controls_active(draft("accumulative", "seed"))
     assert fft_controls_active(draft("accumulative", "seed", placed=False))
-    # FFT seeding (U0=None) always runs FFT on frame 1.
     assert fft_controls_active(draft("accumulative", "fft"))
+    # Accumulative + Previous frame: a pure warm-start chain, no FFT -> inert.
+    assert not fft_controls_active(draft("accumulative", "previous"))
     # Incremental: every frame is a reference switch -> forced FFT regardless of
     # the init-guess selection.
     assert fft_controls_active(draft("incremental", "seed"))
@@ -149,14 +147,16 @@ def test_fft_knobs_grey_out_when_inert(qapp):
     left = win._left
 
     draft = win.controller.state.draft
-    # Default draft is accumulative + Starting Points with NO point placed: the
-    # run falls back to FFT, so the knobs are live (fix batch V -- they used to
-    # be greyed out in exactly this case).
+    # Default draft: accumulative + Starting Points -> FFT on every frame (al-dic
+    # >= 1.2), with or without a placed point: the knobs are live.
     assert left._temporal_spin.isEnabled() and left._fft_expand_cb.isEnabled()
-
-    # With a point placed the engine never runs FFT -> knobs inert -> disabled.
     draft.seed_points = [(50.0, 50.0)]
     win.signals.params_changed.emit()
+    assert left._temporal_spin.isEnabled() and left._fft_expand_cb.isEnabled()
+
+    # Previous frame in accumulative mode never runs FFT -> knobs inert -> disabled.
+    left._init_guess_widget._rb_prev.setChecked(True)
+    assert win.controller.state.draft.init_guess == "previous"
     assert not left._temporal_spin.isEnabled()
     assert not left._fft_expand_cb.isEnabled()
     assert "no effect" in left._fft_expand_cb.toolTip()
@@ -168,9 +168,9 @@ def test_fft_knobs_grey_out_when_inert(qapp):
     assert left._temporal_spin.isEnabled() and left._fft_expand_cb.isEnabled()
     assert "no effect" not in left._fft_expand_cb.toolTip()
 
-    # Back to Starting Point (point still placed) -> inert again; incremental
-    # mode re-activates them (every frame is a reference switch -> forced FFT).
-    left._init_guess_widget._rb_seed.setChecked(True)
+    # Back to Previous frame -> inert again; incremental mode re-activates them
+    # (every frame is a reference switch -> forced FFT).
+    left._init_guess_widget._rb_prev.setChecked(True)
     assert not left._temporal_spin.isEnabled()
     left._mode_combo.setCurrentIndex(left._mode_combo.findData("incremental"))
     assert win.controller.state.draft.reference_mode == "incremental"

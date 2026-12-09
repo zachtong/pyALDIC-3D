@@ -638,10 +638,9 @@ class LeftSidebar3D(PairActionsMixin, QWidget):
         if active:
             return
         note = "\n\n" + self.tr(
-            "Inactive with the current Initial Guess / Tracking Mode: the\n"
-            "temporal FFT runs only when Initial Guess = FFT, or at reference\n"
-            "switches in Incremental mode; in Accumulative + Starting Point /\n"
-            "Previous frame no FFT runs, so this control has no effect."
+            "Inactive with the current Initial Guess / Tracking Mode: with\n"
+            "Previous frame in Accumulative mode every frame starts from the\n"
+            "previous result and no FFT runs, so this control has no effect."
         )
         self._temporal_spin.setToolTip(self._temporal_spin.toolTip() + note)
         self._temporal_info.set_tip(self._temporal_spin.toolTip())

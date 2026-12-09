@@ -1761,7 +1761,7 @@ fields. If no point is placed, the run falls back to FFT.</source>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="94"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Place points…</source>
         <translation>放置種子點…</translation>
     </message>
@@ -1798,21 +1798,23 @@ regions or strongly varying motion.</source>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="125"/>
-        <source>Full-grid cross-correlation seeds frame 1 (and every reference
-switch in incremental mode); later frames warm-start from the
-previous solution. Robust default — the search radius is the
-Temporal Search parameter.</source>
-        <translation>全網格互相關為第 1 幀（增量模式下每次參考幀切換時也會）
-提供初值；後續幀從上一幀的解熱啟動。穩健的預設選項——
-搜尋半徑由「時序搜尋」參數決定。</translation>
+        <source>Full-grid FFT cross-correlation seeds every frame&apos;s temporal
+match; the search radius is the Temporal Search parameter.
+The frame-1 left-right match does not use FFT: without a
+Starting Point, probe patches matched along the epipolar lines
+centre its search.</source>
+        <translation>全網格 FFT 互相關為每一幀的時序匹配提供初值；
+搜尋半徑即「時序搜尋」參數。
+第一幀的左右匹配不使用 FFT：沒有種子點時，
+由沿極線匹配的探測塊決定其搜尋中心。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="134"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="135"/>
         <source>Previous frame</source>
         <translation>上一幀</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="137"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="138"/>
         <source>Start every frame from the previous frame&apos;s solution — no
 cross-correlation at all. Fastest; can silently freeze on large
 motion or decorrelation — the validity gate will flag affected
@@ -1822,28 +1824,28 @@ frames.</source>
 有效性門檻會標記受影響的幀。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Placing… (click to exit)</source>
         <translation>放置中…（再次點擊離開）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="233"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="234"/>
         <source>No point placed: the run finds the stereo offset from probe patches and seeds frame 1 by FFT. Place a point (or Auto-place) for large first-frame motion.</source>
         <translation>未放置種子點：執行時將用探測子區確定立體偏移，並用 FFT 初始化第 1 幀。若第 1 幀運動較大，請放置一個點（或自動放置）。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="240"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="273"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="241"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="274"/>
         <source>{0} point(s) placed</source>
         <translation>已放置 {0} 個種子點</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="276"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="277"/>
         <source>{0} point(s) · {1}/{2} regions ready</source>
         <translation>{0} 個種子點 · {1}/{2} 個區域就緒</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="283"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="284"/>
         <source>{0} point(s) · {1}/{2} regions seeded — rest auto-seeded at run</source>
         <translation>{0} 個種子點 · 已布種 {1}/{2} 個區域——其餘將在執行時自動布種</translation>
     </message>
@@ -1956,7 +1958,7 @@ folder or click</source>
     </message>
     <message>
         <location filename="../../gui/panels/left_sidebar.py" line="117"/>
-        <location filename="../../gui/panels/left_sidebar.py" line="710"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="709"/>
         <source>No images loaded</source>
         <translation>尚未載入影像</translation>
     </message>
@@ -2175,16 +2177,6 @@ it to {1} px (max(32, min(H, W) / 2)) on clipped peaks.</source>
 可將其增大到 {1} px（max(32, min(H, W) / 2)）。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
-        <source>Inactive with the current Initial Guess / Tracking Mode: the
-temporal FFT runs only when Initial Guess = FFT, or at reference
-switches in Incremental mode; in Accumulative + Starting Point /
-Previous frame no FFT runs, so this control has no effect.</source>
-        <translation>在目前的初始猜測 / 追蹤模式下無效：僅當初始猜測 = FFT，
-或在增量式模式的參考幀切換處，才會執行時序 FFT。在累積式 +
-種子點 / 上一幀下不會執行 FFT，因此此控制項不起作用。</translation>
-    </message>
-    <message>
         <location filename="../../gui/panels/left_sidebar.py" line="615"/>
         <source>Current images: values above {0} px cannot widen the search
 (the window is clamped at the image borders).</source>
@@ -2233,37 +2225,46 @@ the error expected in that position.</source>
 在正方形視窗內搜尋。應大於該預期位置可能的誤差。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="657"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
+        <source>Inactive with the current Initial Guess / Tracking Mode: with
+Previous frame in Accumulative mode every frame starts from the
+previous result and no FFT runs, so this control has no effect.</source>
+        <translation>在目前的初值 / 追蹤模式下不起作用：累積式模式下選擇上一幀時，
+每一幀都從上一幀的結果開始，不執行 FFT，
+因此此設定沒有作用。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/left_sidebar.py" line="656"/>
         <source>No images found in {0}</source>
         <translation>在 {0} 中未找到影像</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
         <source>left camera</source>
         <translation>左相機</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
         <source>right camera</source>
         <translation>右相機</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="668"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="667"/>
         <source>This folder holds both cameras ({0}): using its {1} images for the {2}</source>
         <translation>該資料夾包含兩個相機的影像（{0}）：將其中 {1} 張用於{2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="679"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="678"/>
         <source>{0}: {1} images from {2}</source>
         <translation>{0}：從 {2} 載入 {1} 張影像</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="715"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="714"/>
         <source>Paired: {0} frames per camera</source>
         <translation>已配對：每相機 {0} 幀</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="720"/>
         <source>Mismatch: {0} left vs {1} right</source>
         <translation>數量不符：左 {0} 幀，右 {1} 幀</translation>
     </message>

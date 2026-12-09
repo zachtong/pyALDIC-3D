@@ -1768,7 +1768,7 @@ discontinuos. Sin punto colocado, la ejecución recurre a la FFT.</translation>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="94"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Place points…</source>
         <translation>Colocar puntos…</translation>
     </message>
@@ -1805,22 +1805,24 @@ inconexas o movimientos muy variables.</translation>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="125"/>
-        <source>Full-grid cross-correlation seeds frame 1 (and every reference
-switch in incremental mode); later frames warm-start from the
-previous solution. Robust default — the search radius is the
-Temporal Search parameter.</source>
-        <translation>La correlación cruzada de rejilla completa siembra el fotograma 1 (y
-cada cambio de referencia en modo incremental); los fotogramas
-posteriores parten de la solución anterior. Valor predeterminado
-robusto — el radio de búsqueda es el parámetro «Búsqueda temporal».</translation>
+        <source>Full-grid FFT cross-correlation seeds every frame&apos;s temporal
+match; the search radius is the Temporal Search parameter.
+The frame-1 left-right match does not use FFT: without a
+Starting Point, probe patches matched along the epipolar lines
+centre its search.</source>
+        <translation>La correlación cruzada FFT de toda la malla inicializa el emparejamiento
+temporal de cada fotograma; el radio de búsqueda es el parámetro
+«Búsqueda temporal». El emparejamiento izquierda-derecha del fotograma 1
+no usa FFT: sin punto de inicio, parches sonda emparejados a lo largo de
+las líneas epipolares centran su búsqueda.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="134"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="135"/>
         <source>Previous frame</source>
         <translation>Fotograma anterior</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="137"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="138"/>
         <source>Start every frame from the previous frame&apos;s solution — no
 cross-correlation at all. Fastest; can silently freeze on large
 motion or decorrelation — the validity gate will flag affected
@@ -1831,28 +1833,28 @@ silencio con movimientos grandes o descorrelación — la puerta de
 validez marcará los fotogramas afectados.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Placing… (click to exit)</source>
         <translation>Colocando… (clic para salir)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="233"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="234"/>
         <source>No point placed: the run finds the stereo offset from probe patches and seeds frame 1 by FFT. Place a point (or Auto-place) for large first-frame motion.</source>
         <translation>Sin punto colocado: la ejecución obtiene el desplazamiento estéreo con parches de sondeo e inicializa el fotograma 1 con FFT. Coloque un punto (o colocación automática) si el movimiento del primer fotograma es grande.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="240"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="273"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="241"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="274"/>
         <source>{0} point(s) placed</source>
         <translation>{0} punto(s) colocado(s)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="276"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="277"/>
         <source>{0} point(s) · {1}/{2} regions ready</source>
         <translation>{0} punto(s) · {1}/{2} regiones listas</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="283"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="284"/>
         <source>{0} point(s) · {1}/{2} regions seeded — rest auto-seeded at run</source>
         <translation>{0} punto(s) · {1}/{2} regiones sembradas — el resto se siembra automáticamente al ejecutar</translation>
     </message>
@@ -1965,7 +1967,7 @@ DERECHA o haga clic</translation>
     </message>
     <message>
         <location filename="../../gui/panels/left_sidebar.py" line="117"/>
-        <location filename="../../gui/panels/left_sidebar.py" line="710"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="709"/>
         <source>No images loaded</source>
         <translation>Ninguna imagen cargada</translation>
     </message>
@@ -2190,18 +2192,6 @@ la expansión automática puede aumentarla a {1} px
 (max(32, min(H, W) / 2)).</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
-        <source>Inactive with the current Initial Guess / Tracking Mode: the
-temporal FFT runs only when Initial Guess = FFT, or at reference
-switches in Incremental mode; in Accumulative + Starting Point /
-Previous frame no FFT runs, so this control has no effect.</source>
-        <translation>Sin efecto con la estimación inicial / el modo de seguimiento
-actuales: la FFT temporal solo se ejecuta si la estimación inicial =
-FFT, o en los cambios de referencia en modo incremental. En acumulativo
-+ Punto inicial / Fotograma anterior no se ejecuta ninguna FFT, así que
-este control no tiene efecto.</translation>
-    </message>
-    <message>
         <location filename="../../gui/panels/left_sidebar.py" line="615"/>
         <source>Current images: values above {0} px cannot widen the search
 (the window is clamped at the image borders).</source>
@@ -2252,37 +2242,46 @@ línea epipolar, o en una ventana cuadrada si la Banda epipolar está
 desactivada. Debe superar el error esperado en esa posición.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="657"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
+        <source>Inactive with the current Initial Guess / Tracking Mode: with
+Previous frame in Accumulative mode every frame starts from the
+previous result and no FFT runs, so this control has no effect.</source>
+        <translation>Inactivo con la estimación inicial / el modo de seguimiento actuales:
+con «Fotograma anterior» en modo acumulativo cada fotograma parte del
+resultado anterior y no se ejecuta FFT; este ajuste no tiene efecto.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/left_sidebar.py" line="656"/>
         <source>No images found in {0}</source>
         <translation>No se encontraron imágenes en {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
         <source>left camera</source>
         <translation>cámara izquierda</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="664"/>
         <source>right camera</source>
         <translation>cámara derecha</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="668"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="667"/>
         <source>This folder holds both cameras ({0}): using its {1} images for the {2}</source>
         <translation>Esta carpeta contiene ambas cámaras ({0}): se usan sus {1} imágenes para la {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="679"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="678"/>
         <source>{0}: {1} images from {2}</source>
         <translation>{0}: {1} imágenes de {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="715"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="714"/>
         <source>Paired: {0} frames per camera</source>
         <translation>Emparejado: {0} fotogramas por cámara</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="720"/>
         <source>Mismatch: {0} left vs {1} right</source>
         <translation>Discrepancia: {0} izquierda frente a {1} derecha</translation>
     </message>
