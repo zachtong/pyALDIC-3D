@@ -121,6 +121,11 @@ def selected_arrays(result: RunResult, fields: list[str]) -> dict[str, np.ndarra
         if stack is not None:
             arrays[field] = stack
     arrays.update(rigid_motion_arrays(result))
+    packed = (result.meta or {}).get("roi_nodes")
+    if isinstance(packed, str):
+        from al_dic_3d.export.params import unpack_node_mask
+
+        arrays["roi_nodes"] = unpack_node_mask(packed, rec.n_pts)
     return arrays
 
 

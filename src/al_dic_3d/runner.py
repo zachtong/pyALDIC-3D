@@ -35,6 +35,7 @@ except ModuleNotFoundError:  # pragma: no cover - py3.10 path, exercised in CI
 
 from al_dic_3d import memcheck
 from al_dic_3d.calibration import load_calibration
+from al_dic_3d.export.params import pack_node_mask
 from al_dic_3d.matching import CorrespondenceConfig, apply_znssd_gate, get_strategy
 from al_dic_3d.reconstruct import (
     Reconstruction3D,
@@ -654,6 +655,18 @@ def run_pipeline(
         rec, ref_coords, cfg.rigid_motion_mode, fit_region
     )
 
+    # Nodes that CAN be valid: the mesh spans the ROI's bounding box, so a
+    # shaped ROI leaves out-of-mask nodes that are NaN by construction.
+    n_in_roi = int(cs.n_pts)
+    roi_nodes = np.ones(int(cs.n_pts), dtype=bool)
+    if left_mask0 is not None:
+        rc = np.asarray(mesh_L.coordinates_fem, dtype=np.float64).reshape(-1, 2)
+        xi = np.clip(np.round(rc[:, 0]).astype(np.int64), 0, left_mask0.shape[1] - 1)
+        yi = np.clip(np.round(rc[:, 1]).astype(np.int64), 0, left_mask0.shape[0] - 1)
+        inside = left_mask0[yi, xi] > 0.5
+        if inside.any():
+            roi_nodes = inside
+            n_in_roi = int(inside.sum())
     strain = None
     if cfg.compute_strain and not stopped_early:
         # Skipped on a partial run: the stop is already tripped and the strain
@@ -687,14 +700,6 @@ def run_pipeline(
     # it survives the session file and the parameters export.
     from al_dic_3d.matching.diagnostics import summarize_run
 
-    # Nodes that CAN be valid: the mesh spans the ROI's bounding box, so a
-    # shaped ROI leaves out-of-mask nodes that are NaN by construction.
-    n_in_roi = int(cs.n_pts)
-    if left_mask0 is not None:
-        rc = np.asarray(mesh_L.coordinates_fem, dtype=np.float64).reshape(-1, 2)
-        xi = np.clip(np.round(rc[:, 0]).astype(np.int64), 0, left_mask0.shape[1] - 1)
-        yi = np.clip(np.round(rc[:, 1]).astype(np.int64), 0, left_mask0.shape[0] - 1)
-        n_in_roi = int((left_mask0[yi, xi] > 0.5).sum()) or int(cs.n_pts)
     summary = summarize_run(cs, raw_rec.points, n_eligible=n_in_roi)
 
     tracked = int((raw_rec.source != 3).sum())  # 3 == INVALID
@@ -713,6 +718,12 @@ def run_pipeline(
         # Fix batch V: what was actually run. Exports / display read these, not
         # the project draft (which the user may have edited since).
         "n_pts_in_roi": n_in_roi,
+        # Everything needed to repeat the run (hydrogel post-processing): the
+        # image lists, the in-ROI nodes (packed bits) and, in run_params, the
+        # starting points, disparity offset and ROI mask file.
+        "left_images": [str(p) for p in left_names],
+        "right_images": [str(p) for p in right_names],
+        "roi_nodes": pack_node_mask(roi_nodes),
         "run_params": {
             "strategy": cfg.strategy,
             "reference_mode": cfg.reference_mode,
@@ -733,6 +744,16 @@ def run_pipeline(
             "stereo_epipolar_max_px": float(cfg.stereo_epipolar_max_px),
             "stereo_band_px": float(cfg.stereo_band_px),
             "roi": [int(v) for v in cfg.roi],
+            "roi_mask_file": None if cfg.roi_mask is None else str(cfg.roi_mask),
+            "seed_points": [
+                [float(x), float(y)]
+                for x, y in (cfg.seed_points or ((cfg.seed_point,) if cfg.seed_point else ()))
+            ],
+            "disparity_offset": (
+                None if cfg.disparity_offset is None else [float(v) for v in cfg.disparity_offset]
+            ),
+            "fft_auto_expand": bool(cfg.fft_auto_expand),
+            "rigid_motion_mode": cfg.rigid_motion_mode,
         },
         "diagnostics": [dict(r) for r in cs.diagnostics],
         "summary": summary.to_meta(),
