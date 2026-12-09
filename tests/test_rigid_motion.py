@@ -84,6 +84,41 @@ def test_rigid_mode_recovers_a_known_motion_exactly():
     assert np.allclose(out.displacement[1], 0.0, atol=1e-9)
 
 
+@pytest.mark.parametrize("mode", ["rigid", "translation"])
+def test_a_few_failed_triangulations_do_not_bias_the_fit(mode):
+    # Hydrogel run, image 270: 17 of 1102 points triangulated 1-110 mm away and
+    # tilted the plain least-squares fit by 7 deg (the true tilt was 1.4 deg).
+    p1 = _curved_surface()
+    rot = _rot([0.3, 1.0, 0.2], TILT) if mode == "rigid" else np.eye(3)
+    t = np.array([0.33, -0.9, 0.14])
+    pk = _move(p1, rot, t)
+    bad = np.arange(0, p1.shape[0], 23)[:8]
+    pk[bad] += np.array([[30.0, -80.0, 110.0]]) * np.linspace(0.1, 1.0, bad.size)[:, None]
+    rec = _recon(p1, pk)
+
+    fit = fit_rigid_motion(rec, mode)
+
+    assert np.allclose(fit.rotation[1], rot, atol=1e-9)
+    assert np.allclose(fit.translation[1], t, atol=1e-7)
+    assert fit.n_used[1] == p1.shape[0] - bad.size
+    good = np.setdiff1d(np.arange(p1.shape[0]), bad)
+    out = apply_rigid_motion(rec, fit)
+    assert np.allclose(out.displacement[1][good], 0.0, atol=1e-7)
+
+
+def test_a_smooth_deformation_is_not_trimmed_as_outliers():
+    # Strong but smooth non-rigid motion (a 3 % expansion plus a bulge): every
+    # node stays in the fit, so the result equals the plain least-squares fit.
+    _, x, y, _, _ = _grid()
+    p1 = np.column_stack([x, y, np.full_like(x, Z0)])
+    d = np.column_stack([0.03 * x, 0.03 * y, -0.02 * (x**2 + y**2)])
+    rec = _recon(p1, p1 + d)
+
+    fit = fit_rigid_motion(rec, "rigid")
+
+    assert fit.n_used[1] == p1.shape[0]
+
+
 def test_rigid_mode_keeps_a_deformation_that_has_no_net_rotation():
     # A symmetric bowl plus a uniform in-plane expansion about the centroid has no
     # best-fit rotation, so removing the rigid motion leaves d - mean(d).

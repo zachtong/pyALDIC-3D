@@ -145,6 +145,22 @@ son écart de corrélation ne dépasse pas cette valeur. Par défaut 0,6
     </message>
     <message>
         <location filename="../../gui/widgets/advanced_section.py" line="124"/>
+        <source>Weak-match check: a left/right match whose correlation mismatch
+is above the Stereo check but at most this value is kept when
+its 3D point lies on the surface of the stronger matches around
+it. Default 1.0; 0 keeps only the Stereo check.</source>
+        <translation>Contrôle des appariements faibles : un appariement gauche-droite dont l'écart
+de corrélation dépasse le contrôle stéréo sans excéder cette valeur est conservé
+si son point 3D se trouve sur la surface des appariements plus forts qui
+l'entourent. Par défaut 1,0 ; 0 n'applique que le contrôle stéréo.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <source>Weak-match check</source>
+        <translation>Contrôle des appariements faibles</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="135"/>
         <source>Epipolar limit: a left/right match must lie within this many
 pixels of the line the calibration predicts. Default 2 px;
 raise it only for a poor calibration; 0 turns the check off.</source>
@@ -153,12 +169,12 @@ de ce nombre de pixels de la droite prévue par l'étalonnage. Par défaut 2 px 
 augmentez-la seulement pour un étalonnage médiocre ; 0 désactive le contrôle.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="141"/>
         <source>Epipolar limit</source>
         <translation>Limite épipolaire</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="140"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="151"/>
         <source>off</source>
         <translation>désactivé</translation>
     </message>
@@ -201,32 +217,72 @@ augmentez-la seulement pour un étalonnage médiocre ; 0 désactive le contrôle
         <translation>Inclure la barre de couleur</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="124"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="123"/>
+        <source>All fields side by side in one video</source>
+        <translation>Tous les champs côte à côte dans une vidéo</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="126"/>
+        <source>Write one video per camera with every enabled field next to the
+others, each with its own colorbar, instead of one video per field.</source>
+        <translation>Écrit une vidéo par caméra avec tous les champs activés côte à côte,
+chacun avec sa barre de couleur, au lieu d'une vidéo par champ.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="131"/>
+        <source>Show coordinate axes</source>
+        <translation>Afficher les axes</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="134"/>
+        <source>Draw the axes each field is reported in, lower left: displacement
+in the left-camera frame (y down the image, z away from the camera),
+strain in its strain frame (by default y up the image, z towards
+the viewer). A dot means towards the viewer, a cross away.</source>
+        <translation>Dessine en bas à gauche les axes de chaque champ : le déplacement dans le
+repère de la caméra gauche (y vers le bas de l'image, z s'éloignant de la
+caméra), la déformation dans son repère (par défaut y vers le haut de
+l'image, z vers l'observateur). Point : vers l'observateur ; croix : s'en éloignant.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="141"/>
+        <source>Crop to the ROI</source>
+        <translation>Recadrer sur la ROI</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="144"/>
+        <source>Show only the region of interest and a small margin around it,
+at full image resolution, instead of the whole camera image.</source>
+        <translation>N'affiche que la région d'intérêt et une petite marge autour, à pleine
+résolution, au lieu de toute l'image de la caméra.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="151"/>
         <source>Background</source>
         <translation>Arrière-plan</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="138"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="165"/>
         <source>Export Animation</source>
         <translation>Exporter l'animation</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="149"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="176"/>
         <source>Load an image sequence first (open the project in the main window).</source>
         <translation>Chargez d'abord une séquence d'images (ouvrez le projet dans la fenêtre principale).</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="158"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="185"/>
         <source>GIF timing has 1/100 s steps: {0} fps will play at {1} fps. Choose MP4 for faster playback.</source>
         <translation>La temporisation GIF a des pas de 1/100 s : {0} fps seront lus à {1} fps. Choisissez MP4 pour une lecture plus rapide.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="178"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="205"/>
         <source>Choose an output folder first.</source>
         <translation>Choisissez d'abord un dossier de sortie.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="182"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="209"/>
         <source>No fields enabled.</source>
         <translation>Aucun champ activé.</translation>
     </message>
@@ -1768,7 +1824,7 @@ champs discontinus. Sans point placé, l'exécution retombe sur la FFT.</transla
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="94"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Place points…</source>
         <translation>Placer des points…</translation>
     </message>
@@ -1805,22 +1861,24 @@ régions disjointes ou un mouvement très variable.</translation>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="125"/>
-        <source>Full-grid cross-correlation seeds frame 1 (and every reference
-switch in incremental mode); later frames warm-start from the
-previous solution. Robust default — the search radius is the
-Temporal Search parameter.</source>
-        <translation>La corrélation croisée sur toute la grille amorce l'image 1 (et
-chaque changement de référence en mode incrémental) ; les images
-suivantes repartent de la solution précédente. Défaut robuste — le
-rayon de recherche est le paramètre « Recherche temporelle ».</translation>
+        <source>Full-grid FFT cross-correlation seeds every frame&apos;s temporal
+match; the search radius is the Temporal Search parameter.
+The frame-1 left-right match does not use FFT: without a
+Starting Point, probe patches matched along the epipolar lines
+centre its search.</source>
+        <translation>La corrélation croisée FFT sur toute la grille initialise l'appariement
+temporel de chaque image ; le rayon de recherche est le paramètre
+« Recherche temporelle ». L'appariement gauche-droite de l'image 1
+n'utilise pas la FFT : sans point de départ, des imagettes sondes
+appariées le long des lignes épipolaires centrent sa recherche.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="134"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="135"/>
         <source>Previous frame</source>
         <translation>Image précédente</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="137"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="138"/>
         <source>Start every frame from the previous frame&apos;s solution — no
 cross-correlation at all. Fastest; can silently freeze on large
 motion or decorrelation — the validity gate will flag affected
@@ -1831,28 +1889,28 @@ cas de grand mouvement ou de décorrélation — le contrôle de validité
 signalera les images touchées.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Placing… (click to exit)</source>
         <translation>Placement… (cliquez pour sortir)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="233"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="234"/>
         <source>No point placed: the run finds the stereo offset from probe patches and seeds frame 1 by FFT. Place a point (or Auto-place) for large first-frame motion.</source>
         <translation>Aucun point placé : l'exécution trouve le décalage stéréo à partir de fenêtres sondes et initialise l'image 1 par FFT. Placez un point (ou placement auto) si le mouvement de la première image est grand.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="240"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="273"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="241"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="274"/>
         <source>{0} point(s) placed</source>
         <translation>{0} point(s) placé(s)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="276"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="277"/>
         <source>{0} point(s) · {1}/{2} regions ready</source>
         <translation>{0} point(s) · {1}/{2} régions prêtes</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="283"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="284"/>
         <source>{0} point(s) · {1}/{2} regions seeded — rest auto-seeded at run</source>
         <translation>{0} point(s) · {1}/{2} régions amorcées — le reste est amorcé automatiquement à l'exécution</translation>
     </message>
@@ -1965,7 +2023,7 @@ DROITE ou cliquez</translation>
     </message>
     <message>
         <location filename="../../gui/panels/left_sidebar.py" line="117"/>
-        <location filename="../../gui/panels/left_sidebar.py" line="710"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="716"/>
         <source>No images loaded</source>
         <translation>Aucune image chargée</translation>
     </message>
@@ -2168,7 +2226,7 @@ Par défaut 1 (léger) ; 3 est fort — détails de bord plus fins mais beaucoup
         <translation>Niveau de raffinage</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="603"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="610"/>
         <source>Half-width (pixels) of the temporal FFT integer search that seeds
 each per-frame match. Set comfortably larger than the expected
 inter-frame motion; with Auto-expand on (default) the engine can
@@ -2180,7 +2238,7 @@ activée (par défaut), le moteur peut agrandir la recherche au-delà de
 cette valeur lorsqu'un pic atteint le bord.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="619"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="626"/>
         <source>Current images: the engine starts the FFT search clamped to
 {0} px (max(10, min(H, W) / 4 - subset)); Auto-expand can grow
 it to {1} px (max(32, min(H, W) / 2)) on clipped peaks.</source>
@@ -2190,19 +2248,7 @@ l'extension automatique peut la porter à {1} px
 (max(32, min(H, W) / 2)).</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
-        <source>Inactive with the current Initial Guess / Tracking Mode: the
-temporal FFT runs only when Initial Guess = FFT, or at reference
-switches in Incremental mode; in Accumulative + Starting Point /
-Previous frame no FFT runs, so this control has no effect.</source>
-        <translation>Sans effet avec l'estimation initiale / le mode de suivi actuels :
-la FFT temporelle ne s'exécute que si l'estimation initiale = FFT, ou
-aux changements de référence en mode incrémental. En cumulatif + Point
-de départ / Image précédente, aucune FFT ne s'exécute, ce réglage n'a
-donc aucun effet.</translation>
-    </message>
-    <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="615"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="622"/>
         <source>Current images: values above {0} px cannot widen the search
 (the window is clamped at the image borders).</source>
         <translation>Images actuelles : au-delà de {0} px la recherche ne s'élargit plus
@@ -2241,7 +2287,7 @@ donc pas être retenu. 15 px par défaut ; jamais plus étroite que la
 Limite épipolaire ; 0 cherche plutôt dans une fenêtre carrée.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="597"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="604"/>
         <source>How far (pixels) the left-to-right stereo match searches around
 each node&apos;s expected position: along the epipolar line, or in a
 square window when the Epipolar Band is off. Set it larger than
@@ -2253,37 +2299,46 @@ est désactivée. À choisir plus grande que l'erreur attendue sur cette
 position.</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="657"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="648"/>
+        <source>Inactive with the current Initial Guess / Tracking Mode: with
+Previous frame in Accumulative mode every frame starts from the
+previous result and no FFT runs, so this control has no effect.</source>
+        <translation>Inactif avec l'estimation initiale / le mode de suivi actuels : avec
+« Image précédente » en mode cumulatif, chaque image part du résultat
+précédent et aucune FFT n'est exécutée ; ce réglage est sans effet.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/left_sidebar.py" line="663"/>
         <source>No images found in {0}</source>
         <translation>Aucune image trouvée dans {0}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>left camera</source>
         <translation>caméra gauche</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>right camera</source>
         <translation>caméra droite</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="668"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="674"/>
         <source>This folder holds both cameras ({0}): using its {1} images for the {2}</source>
         <translation>Ce dossier contient les deux caméras ({0}) : ses {1} images sont utilisées pour la {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="679"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="685"/>
         <source>{0}: {1} images from {2}</source>
         <translation>{0} : {1} images depuis {2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="715"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
         <source>Paired: {0} frames per camera</source>
         <translation>Appairé : {0} images par caméra</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="727"/>
         <source>Mismatch: {0} left vs {1} right</source>
         <translation>Discordance : {0} à gauche contre {1} à droite</translation>
     </message>
@@ -4165,7 +4220,7 @@ n'en dépend pas ; le déplacement et les pentes ∂w/∂x, ∂w/∂y, si.</tran
 <context>
     <name>StrainParamPanel3D</name>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="81"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="82"/>
         <source>Side length, in pixels, of the square window around each node used to fit the local displacement gradient (the virtual strain gauge).
 
 • Larger window → smoother strain, lower spatial resolution.
@@ -4178,32 +4233,32 @@ n'en dépend pas ; le déplacement et les pentes ∂w/∂x, ∂w/∂y, si.</tran
 • Doit couvrir au moins 3×3 nœuds : utilisez ≥ 2 × espacement des nœuds + 1 px.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="89"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="90"/>
         <source>Strain window</source>
         <translation>Fenêtre VSG</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="101"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="102"/>
         <source>Number of mesh nodes per axis inside the square strain window — the local plane fit uses every valid node in it. The mm size maps the pixel window through the median 3D spacing of adjacent nodes on the reference surface.</source>
         <translation>Nombre de nœuds du maillage par axe dans la fenêtre de déformation carrée — l'ajustement de plan local utilise tous les nœuds valides qu'elle contient. La taille en mm convertit la fenêtre en pixels via la médiane de l'espacement 3D des nœuds adjacents sur la surface de référence.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="119"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
         <source>Green-Lagrange (default)</source>
         <translation>Green-Lagrange (défaut)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="121"/>
         <source>Infinitesimal</source>
         <translation>Infinitésimal</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="124"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="125"/>
         <source>Almansi (Eulerian, true tensor)</source>
         <translation>Almansi (eulérien, tenseur exact)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="128"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="129"/>
         <source>Finite-strain measure derived from the SAME displacement-
 gradient fit, in the same tangent frame:
 Green-Lagrange E = ½(FᵀF − I) — finite strain, reference
@@ -4224,12 +4279,12 @@ formule « Euler-Almansi » linéarisée par axe de l'app 2D
 (1/(1−∂u/∂x)−1, …), qui diffère d'environ 22 % à 10 % de déformation.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="139"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="140"/>
         <source>Strain type</source>
         <translation>Type de déformation</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="148"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="149"/>
         <source>Hides low-confidence strain near invalid or missing nodes, where
 the strain window loses support on one side and the local plane
 fit becomes unreliable.
@@ -4246,32 +4301,52 @@ sur la grille de référence).
 1,00 = le plus strict. Le déplacement n'est jamais affecté.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="161"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="162"/>
         <source>Trim low-confidence edges</source>
         <translation>Rogner les bords peu fiables</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="188"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="176"/>
+        <source>Fill gaps in the ROI</source>
+        <translation>Combler les lacunes de la ROI</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="180"/>
+        <source>Interpolates the reference position and displacement of every
+ROI node without a measured point (smooth interpolation inside
+the measured area, thin-plate spline at its rim) before the
+strain fit, so every ROI node gets a strain value.
+Filled nodes are interpolated, not measured; the export marks
+them (strain_filled). Displacement is never changed.</source>
+        <translation>Interpole la position de référence et le déplacement de chaque nœud
+de la ROI sans point mesuré (interpolation lisse à l'intérieur de la
+zone mesurée, spline plaque mince sur son bord) avant l'ajustement
+de la déformation, afin que chaque nœud de la ROI ait une valeur.
+Les nœuds comblés sont interpolés, non mesurés ; l'export les
+signale (strain_filled). Le déplacement n'est jamais modifié.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="205"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="189"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="206"/>
         <source>Light (σ = 0.5 × step)</source>
         <translation>Léger (σ = 0,5 × step)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="190"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="207"/>
         <source>Medium (σ = 1 × step)</source>
         <translation>Moyen (σ = 1 × step)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="191"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
         <source>Strong (σ = 2 × step) ⚠</source>
         <translation>Fort (σ = 2 × step) ⚠</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="197"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="214"/>
         <source>Gaussian smoothing of the displacement field before the gradient fit.
 σ is the kernel width; step = DIC node spacing.
   Light  (0.5 × step): subtle, preserves fine features.
@@ -4284,77 +4359,77 @@ sur la grille de référence).
   Fort (2 × step) ⚠ : agressif, peut estomper les vrais gradients.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="204"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="221"/>
         <source>Strain field smoothing</source>
         <translation>Lissage du champ de déformation</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="225"/>
         <source>Surface tangent plane</source>
         <translation>Plan tangent à la surface</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="209"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="226"/>
         <source>Left camera frame</source>
         <translation>Repère de la caméra gauche</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="210"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="227"/>
         <source>Custom (3 points)</source>
         <translation>Personnalisé (3 points)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="213"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="230"/>
         <source>Per-node tangent plane fitted to the reference surface: z is the surface normal pointing toward the camera, x is the left-camera +X projected onto the plane, y = z × x. The right default for curved specimens.</source>
         <translation>Plan tangent ajusté nœud par nœud à la surface de référence : z est la normale à la surface orientée vers la caméra, x la projection du +X de la caméra gauche sur le plan, y = z × x. Le bon choix par défaut pour les éprouvettes courbes.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="219"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="236"/>
         <source>Report strain in the fixed left-camera (world) axes. Meaningful for flat specimens aligned with the image plane.</source>
         <translation>Exprimer la déformation dans les axes fixes de la caméra gauche (monde). Pertinent pour les éprouvettes planes alignées avec le plan image.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="223"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="240"/>
         <source>A fixed specimen frame built from 3 picked points on the reference image: Origin, a point along +X, and a point on the +Y side.</source>
         <translation>Un repère éprouvette fixe construit à partir de 3 points choisis sur l'image de référence : l'origine, un point le long de +X et un point du côté +Y.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="241"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="258"/>
         <source>Coordinate system</source>
         <translation>Système de coordonnées</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="246"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="263"/>
         <source>Pick 3 points…</source>
         <translation>Choisir 3 points…</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="251"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="268"/>
         <source>Click three points on the reference image: the Origin, a point along +X, then a point on the +Y side. Each click snaps to the nearest valid mesh node. Enabled only for Custom (3 points).</source>
         <translation>Cliquez trois points sur l'image de référence : l'origine, un point le long de +X, puis un point du côté +Y. Chaque clic s'accroche au nœud de maillage valide le plus proche. Actif uniquement en « Personnalisé (3 points) ».</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="307"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="326"/>
         <source>Trimmed: {0} nodes ({1}%)</source>
         <translation>Rognés : {0} nœuds ({1}%)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="315"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="334"/>
         <source>Crack-aware: ROI barrier honored (mesh, strain, render)</source>
         <translation>Sensible aux fissures : barrière ROI respectée (maillage, déformation, rendu)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="405"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="424"/>
         <source>Strain window ≈ {0}×{1} nodes</source>
         <translation>Fenêtre VSG ≈ {0}×{1} nœuds</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="409"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="428"/>
         <source>≈ {0} × {1} mm</source>
         <translation>≈ {0} × {1} mm</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="419"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="438"/>
         <source>⚠ Window radius ({0} px) &lt; node spacing ({1} px); the plane fit needs a 3×3 node gauge. Use ≥ {2} px.</source>
         <translation>⚠ Rayon de fenêtre ({0} px) &lt; espacement des nœuds ({1} px) ; l'ajustement de plan requiert une jauge de 3×3 nœuds. Utilisez ≥ {2} px.</translation>
     </message>

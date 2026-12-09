@@ -1,24 +1,26 @@
 """Seed-point initial-guess semantics (Qt-free) — Batch F2.
 
-The GUI's INITIAL GUESS choice maps onto the ONLY lever the pinned 2D engine
-exposes for external-mesh runs: the ``U0`` argument of ``run_aldic``. With an
-external mesh (how :func:`al_dic_3d.matching.temporal.temporal_track` always
-calls it), the engine behaves as follows (re-verified in
-``al_dic/core/pipeline.py``, v0.7.0):
+The GUI's INITIAL GUESS choice maps onto two levers of the 2D engine for
+external-mesh runs (how :func:`al_dic_3d.matching.temporal.temporal_track`
+always calls it), as of al-dic 1.2.0 (``al_dic/core/pipeline.py``):
 
-- ``need_fft = dic_mesh is None or current_U0 is None`` (pipeline.py:1058):
-  passing ``U0`` SKIPS the frame-1 FFT integer search entirely; omitting it
-  runs FFT once on frame 1 (the FFT grid is interpolated onto the external
-  mesh, pipeline.py:1240-1274).
-- Frames >= 2 always warm-start from the previous converged field on the same
-  reference ("sibling reuse", pipeline.py:1297-1372). The per-frame FFT force
-  of ``init_guess_mode == "fft"`` (pipeline.py:1026-1035) and the periodic
-  ``fft_reset_interval`` (pipeline.py:1037-1051) are BOTH explicitly skipped
-  when the mesh is external, so they are NOT controllable from here. (0.7
-  flipped the ``init_guess_mode`` DEFAULT to ``"fft"`` — a no-op here because
-  of that same external-mesh skip.)
+- ``U0`` of ``run_aldic`` seeds frame 1 only. Passing it SKIPS the frame-1 FFT
+  integer search; omitting it runs FFT on frame 1 (the FFT grid is interpolated
+  onto the external mesh, pipeline.py:1396-1430).
+- ``DICPara.init_guess_mode`` decides frames >= 2 (pipeline.py:1186-1215).
+  ``"fft"`` runs the FFT integer search on EVERY frame against its reference
+  frame; ``"previous"`` warm-starts from the previous converged field on the
+  same reference ("sibling reuse"), without prediction. Before al-dic 1.2.0
+  the engine skipped the per-frame FFT whenever the mesh was external, so every
+  3D run warm-started; a warm start lags fast motion by one frame and IC-GN
+  only recovers about 3 px (Challenge 2.1 bespoke: 25 % of the nodes lost at
+  4-5 px per frame). :func:`engine_init_guess_mode` maps the 3D mode.
 - A reference switch (incremental mode) clears the warm start and forces FFT
-  (pipeline.py:966-979) in every mode.
+  in every mode.
+- The per-frame FFT searches the WHOLE motion since the reference frame, so its
+  cost grows with that motion. ``fft_search`` should cover the largest motion
+  between reference updates; the engine's auto-expand doubles the radius for a
+  single clipped node and keeps it for the rest of that reference.
 
 Hence the three 3D modes map to:
 
@@ -31,20 +33,16 @@ Hence the three 3D modes map to:
     shift only seeds rigid-dominant first-pair motion; strong deformation
     gradients within the first pair still rely on IC-GN's basin. When the NCC
     peak is below :data:`SEED_MIN_NCC` the piece falls back to FFT (warned).
+    Frames >= 2: engine ``"fft"``.
 ``"fft"``
-    ``U0 = None`` — the engine's own path: FFT on frame 1 and on every
-    reference switch, sibling warm-start elsewhere. (Pre-F2 behavior.)
+    ``U0 = None``: FFT on frame 1; frames >= 2: engine ``"fft"`` (FFT on every
+    frame).
 ``"previous"``
-    ``U0 = zeros`` — frame 1 starts from zero (the "previous" frame IS the
-    reference). In ACCUMULATIVE mode no cross-correlation ever runs for the
-    temporal track: every frame >= 2 warm-starts from the previous converged
-    field (fastest). In INCREMENTAL mode (or ``every_n`` / ``custom`` reference
-    updates) this "no FFT" claim does NOT hold: each reference switch clears the
-    warm start and forces the engine's FFT integer search (pipeline.py:966-979),
-    so an FFT runs on every frame after a switch regardless of ``init_guess`` —
-    the passed ``U0 = zeros`` only seeds frame 1. Can still silently freeze on
-    large motion or decorrelation (the v1.4.7 lesson) — the ZNSSD validity gate
-    flags affected frames.
+    ``U0 = zeros``: frame 1 starts from zero (the "previous" frame IS the
+    reference); frames >= 2: engine ``"previous"`` (warm start, no FFT; the
+    fastest, for small motion per frame). A reference switch still runs one
+    FFT. Can silently freeze on fast motion or decorrelation (the v1.4.7
+    lesson); the ZNSSD validity gate flags affected nodes.
 """
 
 from __future__ import annotations
@@ -78,6 +76,18 @@ def resolve_init_guess(init_guess: str, seed_point: tuple[float, float] | None) 
         )
         return "fft"
     return init_guess
+
+
+def engine_init_guess_mode(init_guess: str) -> str:
+    """The engine's ``DICPara.init_guess_mode`` for frames >= 2 under a 3D mode.
+
+    ``"previous"`` keeps the warm-start chain; ``"seed"`` and ``"fft"`` run the
+    engine's FFT integer search on every frame (al-dic >= 1.2.0 honours it with
+    an external mesh). The seed itself only shapes frame 1's ``U0``.
+    """
+    if init_guess not in INIT_GUESS_MODES:
+        raise ValueError(f"init_guess must be one of {INIT_GUESS_MODES}, got {init_guess!r}")
+    return "previous" if init_guess == "previous" else "fft"
 
 
 def match_seed_patch(

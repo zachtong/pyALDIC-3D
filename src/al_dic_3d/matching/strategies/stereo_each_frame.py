@@ -37,6 +37,7 @@ from al_dic_3d.matching.diagnostics import (
 )
 from al_dic_3d.matching.primitives import make_dicpara, match_points
 from al_dic_3d.matching.stereo import (
+    WEAK_RADIUS_STEPS,
     accept_field,
     accept_links,
     search_band_px,
@@ -54,6 +55,7 @@ from al_dic_3d.matching.strategies._common import (
     stereo_seed_u0,
     temporal_camera_u0,
     track_band,
+    with_engine_init_guess,
 )
 from al_dic_3d.matching.strategy import register_strategy
 from al_dic_3d.matching.temporal import temporal_track
@@ -134,6 +136,7 @@ class StereoEachFrameStrategy:
         # Initial-guess resolution (F2): effective mode + seed-derived stereo
         # offset (an explicit cfg.disparity_offset overrides the seed match).
         init_mode, stereo_offset = resolve_init(cfg, left[0], right[0])
+        para_L = with_engine_init_guess(para_L, init_mode)
         seeds_L = effective_seed_points(cfg) if init_mode == "seed" else ()
         primary_L = seeds_L[0] if seeds_L else cfg.seed_point  # single-seed fallback
 
@@ -227,6 +230,8 @@ class StereoEachFrameStrategy:
                     znssd_max=cfg.stereo_znssd_max,
                     epipolar_max_px=cfg.stereo_epipolar_max_px,
                     stats=stereo_stats,
+                    weak_znssd_max=cfg.stereo_weak_znssd_max,
+                    weak_radius_px=WEAK_RADIUS_STEPS * self.winstepsize,
                 )
                 d_k, znssd_k, valid_s = field.d, field.znssd, field.valid
                 diag += stereo_rows(
@@ -234,6 +239,7 @@ class StereoEachFrameStrategy:
                     note=stereo_note,
                     rejected=(n_rz, n_re),
                     epipolar_median_px=stereo_stats.get("epipolar_median_px"),
+                    rescued=stereo_stats.get("weak_rescued", 0),
                 )
                 if not valid_s.any():
                     raise NoStereoLinksError(

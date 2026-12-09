@@ -144,6 +144,21 @@ correlation mismatch is at most this value. Default 0.6
     </message>
     <message>
         <location filename="../../gui/widgets/advanced_section.py" line="124"/>
+        <source>Weak-match check: a left/right match whose correlation mismatch
+is above the Stereo check but at most this value is kept when
+its 3D point lies on the surface of the stronger matches around
+it. Default 1.0; 0 keeps only the Stereo check.</source>
+        <translation>弱匹配校验：相关失配高于立体校验阈值、但不超过此值的左右匹配，
+若其三维点位于周围较强匹配点构成的表面上，则予以保留。
+默认 1.0；设为 0 时只使用立体校验。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <source>Weak-match check</source>
+        <translation>弱匹配校验</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/advanced_section.py" line="135"/>
         <source>Epipolar limit: a left/right match must lie within this many
 pixels of the line the calibration predicts. Default 2 px;
 raise it only for a poor calibration; 0 turns the check off.</source>
@@ -152,12 +167,12 @@ raise it only for a poor calibration; 0 turns the check off.</source>
 仅在标定较差时调高；0 表示关闭该校验。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="130"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="141"/>
         <source>Epipolar limit</source>
         <translation>极线限制</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/advanced_section.py" line="140"/>
+        <location filename="../../gui/widgets/advanced_section.py" line="151"/>
         <source>off</source>
         <translation>关闭</translation>
     </message>
@@ -200,32 +215,72 @@ raise it only for a poor calibration; 0 turns the check off.</source>
         <translation>包含色条</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="124"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="123"/>
+        <source>All fields side by side in one video</source>
+        <translation>所有场并排输出为一个视频</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="126"/>
+        <source>Write one video per camera with every enabled field next to the
+others, each with its own colorbar, instead of one video per field.</source>
+        <translation>每个相机输出一个视频，所有勾选的场并排排列，
+各自带色条，而不是每个场单独一个视频。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="131"/>
+        <source>Show coordinate axes</source>
+        <translation>显示坐标轴</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="134"/>
+        <source>Draw the axes each field is reported in, lower left: displacement
+in the left-camera frame (y down the image, z away from the camera),
+strain in its strain frame (by default y up the image, z towards
+the viewer). A dot means towards the viewer, a cross away.</source>
+        <translation>在左下角画出各场所用的坐标轴：位移在左相机坐标系中
+（y 沿图像向下，z 远离相机），应变在其应变坐标系中
+（默认 y 沿图像向上，z 指向观察者）。
+圆点表示指向观察者，叉号表示远离观察者。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="141"/>
+        <source>Crop to the ROI</source>
+        <translation>裁剪到 ROI</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="144"/>
+        <source>Show only the region of interest and a small margin around it,
+at full image resolution, instead of the whole camera image.</source>
+        <translation>只显示感兴趣区域及其周围的一小圈边距（保持原图分辨率），
+而不是整幅相机图像。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="151"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="138"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="165"/>
         <source>Export Animation</source>
         <translation>导出动画</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="149"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="176"/>
         <source>Load an image sequence first (open the project in the main window).</source>
         <translation>请先加载图像序列（在主窗口中打开项目）。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="158"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="185"/>
         <source>GIF timing has 1/100 s steps: {0} fps will play at {1} fps. Choose MP4 for faster playback.</source>
         <translation>GIF 的帧间隔精度为 1/100 秒：{0} fps 将以 {1} fps 播放。如需更高帧率请选择 MP4。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="178"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="205"/>
         <source>Choose an output folder first.</source>
         <translation>请先选择输出文件夹。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="182"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="209"/>
         <source>No fields enabled.</source>
         <translation>未启用任何场变量。</translation>
     </message>
@@ -1761,7 +1816,7 @@ fields. If no point is placed, the run falls back to FFT.</source>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="94"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Place points…</source>
         <translation>放置种子点…</translation>
     </message>
@@ -1798,21 +1853,23 @@ regions or strongly varying motion.</source>
     </message>
     <message>
         <location filename="../../gui/widgets/init_guess_section.py" line="125"/>
-        <source>Full-grid cross-correlation seeds frame 1 (and every reference
-switch in incremental mode); later frames warm-start from the
-previous solution. Robust default — the search radius is the
-Temporal Search parameter.</source>
-        <translation>全网格互相关为第 1 帧（增量模式下每次参考帧切换时也会）
-提供初值；后续帧从上一帧的解热启动。稳健的默认选项——
-搜索半径由“时序搜索”参数决定。</translation>
+        <source>Full-grid FFT cross-correlation seeds every frame&apos;s temporal
+match; the search radius is the Temporal Search parameter.
+The frame-1 left-right match does not use FFT: without a
+Starting Point, probe patches matched along the epipolar lines
+centre its search.</source>
+        <translation>全网格 FFT 互相关为每一帧的时序匹配提供初值；
+搜索半径即“时序搜索”参数。
+第一帧的左右匹配不使用 FFT：没有种子点时，
+由沿极线匹配的探测块确定其搜索中心。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="134"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="135"/>
         <source>Previous frame</source>
         <translation>上一帧</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="137"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="138"/>
         <source>Start every frame from the previous frame&apos;s solution — no
 cross-correlation at all. Fastest; can silently freeze on large
 motion or decorrelation — the validity gate will flag affected
@@ -1822,28 +1879,28 @@ frames.</source>
 有效性门控会标记受影响的帧。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="191"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="192"/>
         <source>Placing… (click to exit)</source>
         <translation>放置中…（再次点击退出）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="233"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="234"/>
         <source>No point placed: the run finds the stereo offset from probe patches and seeds frame 1 by FFT. Place a point (or Auto-place) for large first-frame motion.</source>
         <translation>未放置种子点：运行时将用探测子区确定立体偏移，并用 FFT 初始化第 1 帧。若第 1 帧运动较大，请放置一个点（或自动放置）。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="240"/>
-        <location filename="../../gui/widgets/init_guess_section.py" line="273"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="241"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="274"/>
         <source>{0} point(s) placed</source>
         <translation>已放置 {0} 个种子点</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="276"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="277"/>
         <source>{0} point(s) · {1}/{2} regions ready</source>
         <translation>{0} 个种子点 · {1}/{2} 个区域就绪</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/init_guess_section.py" line="283"/>
+        <location filename="../../gui/widgets/init_guess_section.py" line="284"/>
         <source>{0} point(s) · {1}/{2} regions seeded — rest auto-seeded at run</source>
         <translation>{0} 个种子点 · 已布种 {1}/{2} 个区域——其余将在运行时自动布种</translation>
     </message>
@@ -1956,7 +2013,7 @@ folder or click</source>
     </message>
     <message>
         <location filename="../../gui/panels/left_sidebar.py" line="117"/>
-        <location filename="../../gui/panels/left_sidebar.py" line="710"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="716"/>
         <source>No images loaded</source>
         <translation>尚未加载图像</translation>
     </message>
@@ -2156,7 +2213,7 @@ boundary detail but many more nodes and a slower run.</source>
         <translation>加密级别</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="603"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="610"/>
         <source>Half-width (pixels) of the temporal FFT integer search that seeds
 each per-frame match. Set comfortably larger than the expected
 inter-frame motion; with Auto-expand on (default) the engine can
@@ -2166,7 +2223,7 @@ still grow the search past this on a boundary-clipped peak.</source>
 峰值触及搜索边界时引擎仍可将搜索范围扩大到超过此值。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="619"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="626"/>
         <source>Current images: the engine starts the FFT search clamped to
 {0} px (max(10, min(H, W) / 4 - subset)); Auto-expand can grow
 it to {1} px (max(32, min(H, W) / 2)) on clipped peaks.</source>
@@ -2175,17 +2232,7 @@ it to {1} px (max(32, min(H, W) / 2)) on clipped peaks.</source>
 可将其增大到 {1} px（max(32, min(H, W) / 2)）。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="641"/>
-        <source>Inactive with the current Initial Guess / Tracking Mode: the
-temporal FFT runs only when Initial Guess = FFT, or at reference
-switches in Incremental mode; in Accumulative + Starting Point /
-Previous frame no FFT runs, so this control has no effect.</source>
-        <translation>在当前的初始猜测 / 追踪模式下无效：仅当初始猜测 = FFT，
-或在增量式模式的参考帧切换处，才会运行时序 FFT。在累积式 +
-种子点 / 上一帧下不会运行 FFT，因此此控件不起作用。</translation>
-    </message>
-    <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="615"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="622"/>
         <source>Current images: values above {0} px cannot widen the search
 (the window is clamped at the image borders).</source>
         <translation>当前图像：超过 {0} px 的取值无法再扩大搜索
@@ -2223,7 +2270,7 @@ than the Epipolar limit; 0 searches a square window instead.</source>
 正方形窗口搜索。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="597"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="604"/>
         <source>How far (pixels) the left-to-right stereo match searches around
 each node&apos;s expected position: along the epipolar line, or in a
 square window when the Epipolar Band is off. Set it larger than
@@ -2233,37 +2280,46 @@ the error expected in that position.</source>
 在正方形窗口内搜索。应大于该预期位置可能的误差。</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="657"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="648"/>
+        <source>Inactive with the current Initial Guess / Tracking Mode: with
+Previous frame in Accumulative mode every frame starts from the
+previous result and no FFT runs, so this control has no effect.</source>
+        <translation>在当前的初值 / 跟踪模式下不起作用：累积式模式下选择上一帧时，
+每一帧都从上一帧的结果开始，不运行 FFT，
+因此此设置没有作用。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/panels/left_sidebar.py" line="663"/>
         <source>No images found in {0}</source>
         <translation>在 {0} 中未找到图像</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>left camera</source>
         <translation>左相机</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="665"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="671"/>
         <source>right camera</source>
         <translation>右相机</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="668"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="674"/>
         <source>This folder holds both cameras ({0}): using its {1} images for the {2}</source>
         <translation>该文件夹包含两个相机的图像（{0}）：将其中 {1} 张用于{2}</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="679"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="685"/>
         <source>{0}: {1} images from {2}</source>
         <translation>{0}：从 {2} 载入 {1} 张图像</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="715"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
         <source>Paired: {0} frames per camera</source>
         <translation>已配对：每相机 {0} 帧</translation>
     </message>
     <message>
-        <location filename="../../gui/panels/left_sidebar.py" line="721"/>
+        <location filename="../../gui/panels/left_sidebar.py" line="727"/>
         <source>Mismatch: {0} left vs {1} right</source>
         <translation>数量不匹配：左 {0} 帧，右 {1} 帧</translation>
     </message>
@@ -4141,7 +4197,7 @@ by it; the displacement and the slopes ∂w/∂x, ∂w/∂y are not.</source>
 <context>
     <name>StrainParamPanel3D</name>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="81"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="82"/>
         <source>Side length, in pixels, of the square window around each node used to fit the local displacement gradient (the virtual strain gauge).
 
 • Larger window → smoother strain, lower spatial resolution.
@@ -4154,32 +4210,32 @@ by it; the displacement and the slopes ∂w/∂x, ∂w/∂y are not.</source>
 • 至少需覆盖 3×3 个节点：请使用 ≥ 2 × 节点间距 + 1 px。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="89"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="90"/>
         <source>Strain window</source>
         <translation>应变窗（VSG）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="101"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="102"/>
         <source>Number of mesh nodes per axis inside the square strain window — the local plane fit uses every valid node in it. The mm size maps the pixel window through the median 3D spacing of adjacent nodes on the reference surface.</source>
         <translation>方形应变窗内每个坐标轴方向覆盖的网格节点数——局部平面拟合会使用窗内的所有有效节点。毫米尺寸通过参考表面上相邻节点三维间距的中位数将像素窗口换算为物理尺寸。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="119"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
         <source>Green-Lagrange (default)</source>
         <translation>Green-Lagrange（默认）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="121"/>
         <source>Infinitesimal</source>
         <translation>无穷小应变</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="124"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="125"/>
         <source>Almansi (Eulerian, true tensor)</source>
         <translation>Almansi（欧拉，真实张量）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="128"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="129"/>
         <source>Finite-strain measure derived from the SAME displacement-
 gradient fit, in the same tangent frame:
 Green-Lagrange E = ½(FᵀF − I) — finite strain, reference
@@ -4197,12 +4253,12 @@ Almansi（欧拉，真实张量）e = ½(I − F⁻ᵀF⁻¹) — 变形构形�
 公式（1/(1−∂u/∂x)−1, …），后者在 10% 应变时相差约 22%。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="139"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="140"/>
         <source>Strain type</source>
         <translation>应变类型</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="148"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="149"/>
         <source>Hides low-confidence strain near invalid or missing nodes, where
 the strain window loses support on one side and the local plane
 fit becomes unreliable.
@@ -4217,32 +4273,52 @@ on the reference grid).
 位移不受影响。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="161"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="162"/>
         <source>Trim low-confidence edges</source>
         <translation>裁剪低置信度边缘</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="188"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="176"/>
+        <source>Fill gaps in the ROI</source>
+        <translation>填补 ROI 内的空缺</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="180"/>
+        <source>Interpolates the reference position and displacement of every
+ROI node without a measured point (smooth interpolation inside
+the measured area, thin-plate spline at its rim) before the
+strain fit, so every ROI node gets a strain value.
+Filled nodes are interpolated, not measured; the export marks
+them (strain_filled). Displacement is never changed.</source>
+        <translation>在应变拟合之前，对 ROI 内每个没有测量点的节点插值出参考位置和位移
+（测量区域内部用平滑插值，边缘用薄板样条），
+使每个 ROI 节点都有应变值。
+补出的节点是插值得到的，不是测量值；
+导出文件中会标记它们（strain_filled）。
+位移结果不会被改变。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="205"/>
         <source>Off</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="189"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="206"/>
         <source>Light (σ = 0.5 × step)</source>
         <translation>轻度（σ = 0.5 × step）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="190"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="207"/>
         <source>Medium (σ = 1 × step)</source>
         <translation>中等（σ = 1 × step）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="191"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
         <source>Strong (σ = 2 × step) ⚠</source>
         <translation>强（σ = 2 × step）⚠</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="197"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="214"/>
         <source>Gaussian smoothing of the displacement field before the gradient fit.
 σ is the kernel width; step = DIC node spacing.
   Light  (0.5 × step): subtle, preserves fine features.
@@ -4255,77 +4331,77 @@ on the reference grid).
   强（2 × step）⚠：激进，可能模糊真实梯度。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="204"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="221"/>
         <source>Strain field smoothing</source>
         <translation>应变场平滑</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="225"/>
         <source>Surface tangent plane</source>
         <translation>表面切平面</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="209"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="226"/>
         <source>Left camera frame</source>
         <translation>左相机坐标系</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="210"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="227"/>
         <source>Custom (3 points)</source>
         <translation>自定义（三点）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="213"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="230"/>
         <source>Per-node tangent plane fitted to the reference surface: z is the surface normal pointing toward the camera, x is the left-camera +X projected onto the plane, y = z × x. The right default for curved specimens.</source>
         <translation>对参考曲面逐节点拟合的切平面：z 为指向相机的表面法线，x 为左相机 +X 在该平面上的投影，y = z × x。曲面试样的最佳默认选择。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="219"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="236"/>
         <source>Report strain in the fixed left-camera (world) axes. Meaningful for flat specimens aligned with the image plane.</source>
         <translation>在固定的左相机（世界）坐标轴中报告应变。适用于与像平面对齐的平面试样。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="223"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="240"/>
         <source>A fixed specimen frame built from 3 picked points on the reference image: Origin, a point along +X, and a point on the +Y side.</source>
         <translation>由参考图像上拾取的 3 个点构建的固定试样坐标系：原点、+X 方向上的一点、以及 +Y 一侧的一点。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="241"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="258"/>
         <source>Coordinate system</source>
         <translation>坐标系</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="246"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="263"/>
         <source>Pick 3 points…</source>
         <translation>拾取 3 个点…</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="251"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="268"/>
         <source>Click three points on the reference image: the Origin, a point along +X, then a point on the +Y side. Each click snaps to the nearest valid mesh node. Enabled only for Custom (3 points).</source>
         <translation>在参考图像上依次点击三个点：原点、+X 方向上的一点、+Y 一侧的一点。每次点击都会吸附到最近的有效网格节点。仅在“自定义（3 点）”模式下可用。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="307"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="326"/>
         <source>Trimmed: {0} nodes ({1}%)</source>
         <translation>已裁剪：{0} 个节点 ({1}%)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="315"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="334"/>
         <source>Crack-aware: ROI barrier honored (mesh, strain, render)</source>
         <translation>裂纹感知：已遵循 ROI 屏障（网格、应变、渲染）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="405"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="424"/>
         <source>Strain window ≈ {0}×{1} nodes</source>
         <translation>应变窗 ≈ {0}×{1} 个节点</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="409"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="428"/>
         <source>≈ {0} × {1} mm</source>
         <translation>≈ {0} × {1} mm</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="419"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="438"/>
         <source>⚠ Window radius ({0} px) &lt; node spacing ({1} px); the plane fit needs a 3×3 node gauge. Use ≥ {2} px.</source>
         <translation>⚠ 窗口半径（{0} px）&lt; 节点间距（{1} px）；平面拟合至少需要 3×3 节点的应变计。请使用 ≥ {2} px。</translation>
     </message>

@@ -35,6 +35,7 @@ except ModuleNotFoundError:  # pragma: no cover - py3.10 path, exercised in CI
 
 from al_dic_3d import memcheck
 from al_dic_3d.calibration import load_calibration
+from al_dic_3d.export.params import pack_node_mask
 from al_dic_3d.matching import CorrespondenceConfig, apply_znssd_gate, get_strategy
 from al_dic_3d.reconstruct import (
     Reconstruction3D,
@@ -130,6 +131,7 @@ class RunConfig:
     # Stereo-link acceptance (fix batch V, H4): reject converged-but-wrong L->R
     # links above this ZNSSD or further than this from their epipolar line (px).
     stereo_znssd_max: float = 0.6
+    stereo_weak_znssd_max: float = 1.0
     stereo_epipolar_max_px: float = 2.0
     # Frame-1 stereo seed search: half-width (px) of the epipolar band scanned
     # along each point's line, ``stereo_search`` long; 0 = square window.
@@ -150,6 +152,9 @@ class RunConfig:
     compute_strain: bool = False
     strain_size: int = 5
     strain_smooth_sigma: float = 0.0
+    # Interpolate ROI nodes without a measured point before the strain fit
+    # ([strain].fill_gaps; the GUI's Strain window has the same switch).
+    strain_fill_gaps: bool = False
     # Rigid-body-motion removal after reconstruction (al_dic_3d.run_rigid):
     # "off" | "translation" | "rigid"; the optional region mask (left frame 1,
     # > 0 = fit here) limits the fit. TOML: [rigid_motion].mode / .region_mask.
@@ -286,6 +291,7 @@ def load_config(path: str | Path) -> RunConfig:
         seed_points=seed_points,
         temporal_gate_znssd=float(match.get("temporal_gate_znssd", 1.0)),
         stereo_znssd_max=float(match.get("stereo_znssd_max", 0.6)),
+        stereo_weak_znssd_max=float(match.get("stereo_weak_znssd_max", 1.0)),
         stereo_epipolar_max_px=float(match.get("stereo_epipolar_max_px", 2.0)),
         stereo_band_px=band_px,
         parallel_cameras=bool(match.get("parallel_cameras", False)),
@@ -303,6 +309,7 @@ def load_config(path: str | Path) -> RunConfig:
         compute_strain=bool(strain.get("enabled", False)),
         strain_size=int(strain.get("strain_size", 5)),
         strain_smooth_sigma=float(strain.get("smooth_sigma", 0.0)),
+        strain_fill_gaps=bool(strain.get("fill_gaps", False)),
         rigid_motion_mode=rbm_mode,
         rigid_motion_region=rbm_region,
         ignore_memory_check=bool(
@@ -414,6 +421,14 @@ def _mask_bbox(mask: NDArray[np.bool_]) -> tuple[int, int, int, int]:
     """``(xmin, xmax, ymin, ymax)`` bounding box of the True pixels."""
     ys, xs = np.nonzero(mask)
     return int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
+
+
+#: Ray-mismatch (reprojection) ceiling applied to EVERY run, quality gate or
+#: not: beyond it the left and right rays of a position miss each other and the
+#: "point" is a failed triangulation (hydrogel run: 1-243 px, 2-110 mm off;
+#: genuine positions there p99.9 0.7 px). The optional quality gate adds the
+#: stricter ``reproj_max_px``.
+GROSS_REPROJ_PX = 5.0
 
 
 def run_pipeline(
@@ -586,6 +601,7 @@ def run_pipeline(
         seed_point=cfg.seed_point,
         seed_points=tuple(getattr(cfg, "seed_points", ()) or ()),
         stereo_znssd_max=float(cfg.stereo_znssd_max),
+        stereo_weak_znssd_max=float(cfg.stereo_weak_znssd_max),
         stereo_epipolar_max_px=float(cfg.stereo_epipolar_max_px),
         stereo_band_px=float(cfg.stereo_band_px),
         complete_partial_prefix=bool(complete_partial),
@@ -625,18 +641,19 @@ def run_pipeline(
         cs = apply_znssd_gate(cs, cfg.znssd_max)
         gates["znssd_demoted"] = n0 - _n_valid_pairs(cs)
     rec = reconstruct_correspondence(cs, rig, cam_left=cfg.cam_left, cam_right=cfg.cam_right)
+    cams = [rig.cameras[cfg.cam_left], rig.cameras[cfg.cam_right]]
+    focals = [f for c in cams for f in (c.fx, c.fy)]
+    px_to_norm = 1.0 / float(np.mean(focals))
+    # Always on: a position whose left and right rays miss each other by more
+    # than GROSS_REPROJ_PX is a failed triangulation, not a measurement.
+    n0 = _n_valid_positions(rec.points)
+    rec = apply_reproj_gate(rec, GROSS_REPROJ_PX * px_to_norm)
     if cfg.quality_gate:
-        focals = [
-            f
-            for cam in (cfg.cam_left, cfg.cam_right)
-            for f in (rig.cameras[cam].fx, rig.cameras[cam].fy)
-        ]
-        max_reproj_norm = cfg.reproj_max_px / float(np.mean(focals))  # px -> normalized
-        n0 = _n_valid_positions(rec.points)
-        rec = apply_reproj_gate(rec, max_reproj_norm)
-        n1 = _n_valid_positions(rec.points)
+        rec = apply_reproj_gate(rec, cfg.reproj_max_px * px_to_norm)
+    n1 = _n_valid_positions(rec.points)
+    gates["reproj_demoted"] = n0 - n1
+    if cfg.quality_gate:
         rec = remove_3d_outliers(rec, ref_coords, threshold=cfg.outlier_threshold)
-        gates["reproj_demoted"] = n0 - n1
         gates["outliers_removed"] = n1 - _n_valid_positions(rec.points)
     # Rigid-motion removal (before strain, so slopes and non-GL strain see it);
     # the run summary below keeps describing the measured reconstruction.
@@ -645,6 +662,18 @@ def run_pipeline(
         rec, ref_coords, cfg.rigid_motion_mode, fit_region
     )
 
+    # Nodes that CAN be valid: the mesh spans the ROI's bounding box, so a
+    # shaped ROI leaves out-of-mask nodes that are NaN by construction.
+    n_in_roi = int(cs.n_pts)
+    roi_nodes = np.ones(int(cs.n_pts), dtype=bool)
+    if left_mask0 is not None:
+        rc = np.asarray(mesh_L.coordinates_fem, dtype=np.float64).reshape(-1, 2)
+        xi = np.clip(np.round(rc[:, 0]).astype(np.int64), 0, left_mask0.shape[1] - 1)
+        yi = np.clip(np.round(rc[:, 1]).astype(np.int64), 0, left_mask0.shape[0] - 1)
+        inside = left_mask0[yi, xi] > 0.5
+        if inside.any():
+            roi_nodes = inside
+            n_in_roi = int(inside.sum())
     strain = None
     if cfg.compute_strain and not stopped_early:
         # Skipped on a partial run: the stop is already tripped and the strain
@@ -662,6 +691,7 @@ def run_pipeline(
                 edge_trim_alpha=0.7 if crack_aware else 0.0,
                 progress_cb=progress,  # P3.5: per-frame ticks + cooperative cancel
                 stop_event=stop,
+                fill_nodes=roi_nodes if cfg.strain_fill_gaps else None,
             )
         except RuntimeError as exc:
             if "cancelled" not in str(exc):
@@ -678,14 +708,6 @@ def run_pipeline(
     # it survives the session file and the parameters export.
     from al_dic_3d.matching.diagnostics import summarize_run
 
-    # Nodes that CAN be valid: the mesh spans the ROI's bounding box, so a
-    # shaped ROI leaves out-of-mask nodes that are NaN by construction.
-    n_in_roi = int(cs.n_pts)
-    if left_mask0 is not None:
-        rc = np.asarray(mesh_L.coordinates_fem, dtype=np.float64).reshape(-1, 2)
-        xi = np.clip(np.round(rc[:, 0]).astype(np.int64), 0, left_mask0.shape[1] - 1)
-        yi = np.clip(np.round(rc[:, 1]).astype(np.int64), 0, left_mask0.shape[0] - 1)
-        n_in_roi = int((left_mask0[yi, xi] > 0.5).sum()) or int(cs.n_pts)
     summary = summarize_run(cs, raw_rec.points, n_eligible=n_in_roi)
 
     tracked = int((raw_rec.source != 3).sum())  # 3 == INVALID
@@ -704,6 +726,12 @@ def run_pipeline(
         # Fix batch V: what was actually run. Exports / display read these, not
         # the project draft (which the user may have edited since).
         "n_pts_in_roi": n_in_roi,
+        # Everything needed to repeat the run (hydrogel post-processing): the
+        # image lists, the in-ROI nodes (packed bits) and, in run_params, the
+        # starting points, disparity offset and ROI mask file.
+        "left_images": [str(p) for p in left_names],
+        "right_images": [str(p) for p in right_names],
+        "roi_nodes": pack_node_mask(roi_nodes),
         "run_params": {
             "strategy": cfg.strategy,
             "reference_mode": cfg.reference_mode,
@@ -721,9 +749,20 @@ def run_pipeline(
             "admm_max_iter": int(cfg.admm_max_iter),
             "temporal_gate_znssd": float(cfg.temporal_gate_znssd),
             "stereo_znssd_max": float(cfg.stereo_znssd_max),
+            "stereo_weak_znssd_max": float(cfg.stereo_weak_znssd_max),
             "stereo_epipolar_max_px": float(cfg.stereo_epipolar_max_px),
             "stereo_band_px": float(cfg.stereo_band_px),
             "roi": [int(v) for v in cfg.roi],
+            "roi_mask_file": None if cfg.roi_mask is None else str(cfg.roi_mask),
+            "seed_points": [
+                [float(x), float(y)]
+                for x, y in (cfg.seed_points or ((cfg.seed_point,) if cfg.seed_point else ()))
+            ],
+            "disparity_offset": (
+                None if cfg.disparity_offset is None else [float(v) for v in cfg.disparity_offset]
+            ),
+            "fft_auto_expand": bool(cfg.fft_auto_expand),
+            "rigid_motion_mode": cfg.rigid_motion_mode,
         },
         "diagnostics": [dict(r) for r in cs.diagnostics],
         "summary": summary.to_meta(),

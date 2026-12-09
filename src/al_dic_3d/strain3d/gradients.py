@@ -2,8 +2,8 @@
 
 Ports the math of ``PlaneFit3_Quadtree.m`` + ``computeStrain3D.m`` (see
 docs/strain3d_math.md): a per-node VSG neighbourhood (square pixel window) →
-local tangent frame from a plane fit on the reference 3D coords → plain
-least-squares displacement gradients in that frame → deformation gradient →
+local tangent frame from an orthogonal-regression plane on the reference 3D
+coords → plain least-squares displacement gradients in that frame → deformation gradient →
 Green-Lagrange strain. Pure numpy/scipy — no ``al_dic`` coupling.
 
 Performance (P3.5): the historical implementation looped Python-side over
@@ -79,6 +79,51 @@ def tangent_frames(ab: NDArray[np.float64]) -> NDArray[np.float64]:
     return np.stack([x, y, z], axis=2)
 
 
+def normal_frames(normals: NDArray[np.float64]) -> NDArray[np.float64]:
+    """``(m, 3)`` surface normals -> ``(m, 3, 3)`` frames ``[x_hat, y_hat, z_hat]``.
+
+    Same convention as :func:`tangent_frame`: ``z_hat`` points towards the
+    cameras (negative world Z, like ``[a, b, -1]``), ``x_hat`` is world +X
+    projected onto the plane and ``y_hat = z_hat x x_hat``.
+    """
+    z = np.asarray(normals, dtype=np.float64).reshape(-1, 3)
+    z = z / np.linalg.norm(z, axis=1, keepdims=True)
+    z = np.where(z[:, 2:3] > 0.0, -z, z)
+    x = np.zeros_like(z)
+    x[:, 0] = 1.0
+    x -= z * z[:, :1]
+    x /= np.linalg.norm(x, axis=1, keepdims=True)
+    y = np.cross(z, x)
+    return np.stack([x, y, z], axis=2)
+
+
+#: Below this ratio of the middle to the largest principal variance the window is
+#: (numerically) a line: no plane is defined and the frame falls back to the
+#: historical ``Z = aX + bY + c`` fit, whose min-norm answer the tests pin.
+_PLANE_RCOND = 1e-10
+
+
+def _local_frame(x3: NDArray[np.float64]) -> NDArray[np.float64]:
+    """Tangent frame of the orthogonal-regression (PCA) plane through ``x3``.
+
+    The plane minimises the distances NORMAL to it. The historical fit
+    ``Z = aX + bY + c`` minimises the camera-Z residuals instead; on a steep or
+    curved window (a rounded specimen edge, a 22 deg tilt) its plane is not
+    tangent, the reference surface keeps a slope in that frame (-0.7 to -1.2 at
+    the hydrogel edge) and the strain then changed with rigid rotation (0.3 % vs
+    3.0 %). In the PCA frame the reference has no in-plane slope by construction
+    and the Green-Lagrange strain is exactly rigid-motion invariant.
+    """
+    c = x3 - x3.mean(axis=0)
+    w, v = np.linalg.eigh(c.T @ c)
+    with np.errstate(invalid="ignore", divide="ignore"):
+        frame = normal_frames(v[:, 0])[0]
+    if w[1] <= _PLANE_RCOND * w[2] or not np.isfinite(frame).all():
+        plane = _lstsq(np.column_stack([x3[:, :2], np.ones(len(x3))]), x3[:, 2])
+        frame = tangent_frame((float(plane[0]), float(plane[1])))
+    return frame
+
+
 def _lstsq(a: NDArray[np.float64], b: NDArray[np.float64]) -> NDArray[np.float64]:
     return np.linalg.lstsq(a, b, rcond=None)[0]
 
@@ -104,8 +149,7 @@ def _fit_node_into(
     if coordinate == "specific" and specimen_R is not None:
         frame = np.asarray(specimen_R, dtype=np.float64)
     else:
-        plane = _lstsq(np.column_stack([x3[:, :2], np.ones(len(sel))]), x3[:, 2])
-        frame = tangent_frame((float(plane[0]), float(plane[1])))
+        frame = _local_frame(x3)
 
     x_loc = x3 @ frame
     d_loc = d3 @ frame
@@ -316,9 +360,14 @@ def _fit_batched(
             frames = np.broadcast_to(np.asarray(specimen_R, dtype=np.float64), (len(nodes), 3, 3))
             degenerate = np.zeros(len(nodes), dtype=bool)
         else:
-            amat_p = np.stack([x3[:, :, 0], x3[:, :, 1], ones], axis=2)
-            plane, degenerate = _batched_lstsq(amat_p, x3[:, :, 2:3], rows)
-            frames = tangent_frames(plane[:, :2, 0])
+            mean = x3.sum(axis=1) / rows[:, None]
+            cen = (x3 - mean[:, None, :]) * valid
+            w, v = np.linalg.eigh(np.einsum("nki,nkj->nij", cen, cen))
+            with np.errstate(invalid="ignore", divide="ignore"):
+                frames = normal_frames(v[:, :, 0])
+            # A window without a plane (a line) takes the per-node fallback.
+            degenerate = (w[:, 1] <= _PLANE_RCOND * w[:, 2]) | ~np.isfinite(frames).all(axis=(1, 2))
+            frames = np.where(degenerate[:, None, None], np.eye(3), frames)
         x_loc = np.matmul(x3, frames)  # padded rows stay zero
         d_loc = np.matmul(d3, frames)
         amat_g = np.stack([x_loc[:, :, 0], x_loc[:, :, 1], ones], axis=2)
@@ -362,6 +411,45 @@ def _fit_numba(
     )
     coef[idx_map] = coef_f
     return [(int(idx_map[pos]), idx_map[nbr[pos, : counts[pos]]]) for pos in np.flatnonzero(degen)]
+
+
+def local_frames(
+    ref_2d: NDArray[np.float64],
+    ref_3d: NDArray[np.float64],
+    vsg_radius: float,
+    *,
+    coordinate: str = "local",
+    specimen_R: NDArray[np.float64] | None = None,
+    min_neighbors: int = MIN_NEIGHBORS,
+) -> NDArray[np.float64]:
+    """Per-node ``(n, 3, 3)`` frames ``[x_hat, y_hat, z_hat]`` the strain is reported in.
+
+    ``"local"``: the tangent frame of each node's reference VSG window (the
+    orthogonal-regression plane of :func:`fit_gradients`, over the nodes with a
+    reference point); ``"camera0"``: the world (left-camera) axes;
+    ``"specific"``: ``specimen_R``. ``NaN`` for nodes without a reference point
+    or, in ``"local"`` mode, with fewer than ``min_neighbors`` window nodes.
+    Projecting a displacement onto these columns gives its components in the
+    same axes as that node's strain.
+    """
+    ref_2d = np.asarray(ref_2d, dtype=np.float64).reshape(-1, 2)
+    ref_3d = np.asarray(ref_3d, dtype=np.float64).reshape(-1, 3)
+    n = ref_2d.shape[0]
+    out = np.full((n, 3, 3), np.nan)
+    finite = np.isfinite(ref_2d).all(1) & np.isfinite(ref_3d).all(1)
+    if coordinate == "camera0":
+        out[finite] = np.eye(3)
+        return out
+    if coordinate == "specific" and specimen_R is not None:
+        out[finite] = np.asarray(specimen_R, dtype=np.float64)
+        return out
+    if finite.sum() < min_neighbors:
+        return out
+    idx_map, nbr, counts = _neighbor_table(ref_2d, finite, vsg_radius, None)
+    pts = ref_3d[finite]
+    for row in np.flatnonzero(counts >= min_neighbors):
+        out[idx_map[row]] = _local_frame(pts[nbr[row, : counts[row]]])
+    return out
 
 
 def fit_gradients(

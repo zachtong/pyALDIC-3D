@@ -147,11 +147,54 @@ def _render_bar(
     fig.subplots_adjust(**adjust)
 
     canvas.draw()
+    thickness_px = _fit_labels(fig, canvas, cb, orientation, adjust, dpi, thickness_px)
     rgba = np.asarray(canvas.buffer_rgba())
     bgr = cv2.cvtColor(rgba, cv2.COLOR_RGBA2BGR)
     # cv2.resize takes (W, H)
     target = (thickness_px, length_px) if orientation == "vertical" else (length_px, thickness_px)
     return cv2.resize(bgr, target)
+
+
+def _fit_labels(fig, canvas, cb, orientation: str, adjust: dict, dpi: int, thickness: int) -> int:
+    """Grow the strip so its tick labels and title are not cut; the new thickness (px).
+
+    The strip used a fixed allowance for the text, so long tick labels (strain
+    as a fraction, "-0.0004") were cut at the strip's edge. The bar keeps its
+    pixel size and position; only the text side grows.
+    """
+    renderer = canvas.get_renderer()
+    if orientation == "vertical":
+        texts = [*cb.ax.get_yticklabels(), cb.ax.yaxis.label]
+        need = max((t.get_window_extent(renderer).x1 for t in texts if t.get_text()), default=0.0)
+        w0 = fig.get_figwidth() * dpi
+        if need + 3.0 <= w0:
+            return thickness
+        w1 = float(np.ceil(need + 6.0))
+        fig.set_size_inches(w1 / dpi, fig.get_figheight())
+        fig.subplots_adjust(
+            left=adjust["left"] * w0 / w1,
+            right=adjust["right"] * w0 / w1,
+            top=adjust["top"],
+            bottom=adjust["bottom"],
+        )
+        canvas.draw()
+        return max(thickness, int(round(w1 * thickness / w0)))
+    texts = [*cb.ax.get_xticklabels(), cb.ax.xaxis.label]
+    low = min((t.get_window_extent(renderer).y0 for t in texts if t.get_text()), default=0.0)
+    if low >= 3.0:
+        return thickness
+    h0 = fig.get_figheight() * dpi
+    h1 = float(np.ceil(h0 - low + 6.0))
+    top_px, bar_px = (1.0 - adjust["top"]) * h0, (adjust["top"] - adjust["bottom"]) * h0
+    fig.set_size_inches(fig.get_figwidth(), h1 / dpi)
+    fig.subplots_adjust(
+        left=adjust["left"],
+        right=adjust["right"],
+        top=1.0 - top_px / h1,
+        bottom=1.0 - (top_px + bar_px) / h1,
+    )
+    canvas.draw()
+    return max(thickness, int(round(h1 * thickness / h0)))
 
 
 def render_colorbar_strip(

@@ -104,6 +104,37 @@ def test_an_isolated_point_keeps_quiet_and_valid():
     assert cleaned.source[1, lonely] == TRACKED and np.isfinite(cleaned.points[1, lonely]).all()
 
 
+def test_a_failed_triangulation_is_removed_even_without_the_quality_gate(tmp_path, monkeypatch):
+    # Hydrogel run: 38 positions triangulated 2-110 mm off with ray mismatches
+    # of 1-243 px (genuine points: p99.9 0.7 px) reached the export unflagged.
+    pytest.importorskip("cv2")
+    from al_dic_3d import runner
+    from al_dic_3d.runner import GROSS_REPROJ_PX, load_config, run_pipeline
+    from tests import synth_parity
+
+    scene = synth_parity.build_parity_scene(tmp_path, img=300, n_frames=3, seed=7)
+    cfg = load_config(synth_parity.write_config(tmp_path, scene))
+    real = runner.reconstruct_correspondence
+
+    def with_one_failure(cs, rig, **kw):
+        rec = real(cs, rig, **kw)
+        reproj = rec.reproj_error.copy()
+        ok = np.flatnonzero(np.isfinite(rec.points[1]).all(axis=1))
+        reproj[1, ok[0]] = 3.0 * GROSS_REPROJ_PX / rig.cameras[cfg.cam_left].fx
+        reproj[1, ok[1]] = 0.5 * GROSS_REPROJ_PX / rig.cameras[cfg.cam_left].fx
+        with_one_failure.nodes = ok[:2]
+        return Reconstruction3D(rec.points, rec.displacement, reproj, rec.source)
+
+    monkeypatch.setattr(runner, "reconstruct_correspondence", with_one_failure)
+    result = run_pipeline(cfg)
+
+    assert result.meta["quality_gate"] is False
+    bad, fine = with_one_failure.nodes
+    assert not np.isfinite(result.reconstruction.points[1, bad]).any()
+    assert np.isfinite(result.reconstruction.points[1, fine]).all()
+    assert result.meta["gates"]["reproj_demoted"] == 1
+
+
 def test_quality_gate_preserves_clean_dataset(tmp_path):
     cv2 = pytest.importorskip("cv2")  # noqa: F841
     from al_dic_3d.runner import load_config, run_pipeline

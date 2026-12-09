@@ -242,6 +242,10 @@ def _result_arrays(result) -> dict:
         # stays 1, no migration needed).
         if result.strain.strain_valid is not None:
             arrays["strain_valid"] = np.asarray(result.strain.strain_valid)
+        if result.strain.filled is not None:
+            arrays["strain_filled"] = np.asarray(result.strain.filled)
+        if getattr(result.strain, "frames", None) is not None:
+            arrays["strain_frames"] = np.asarray(result.strain.frames)
     return arrays
 
 
@@ -270,12 +274,14 @@ def _result_from_arrays(arrays: dict, ref_coords: np.ndarray, strategy: str, met
 
         # strain_valid is optional (absent in pre-Batch-C archives / no-trim runs).
         valid = arrays["strain_valid"] if "strain_valid" in arrays else None
+        filled = arrays["strain_filled"] if "strain_filled" in arrays else None
+        frames = arrays["strain_frames"] if "strain_frames" in arrays else None
         fields = {n: arrays[f"{_STRAIN_PREFIX}{n}"] for n in STRAIN_FIELDS}
         # von Mises is re-derived from the stored components: sessions saved
         # before fix batch V hold the old formula's values (shear counted
         # twice); for newer ones this reproduces the stored bits exactly.
         fields["von_mises"] = von_mises_strain(fields["exx"], fields["eyy"], fields["exy"])
-        strain = StrainResult3D(**fields, strain_valid=valid)
+        strain = StrainResult3D(**fields, strain_valid=valid, filled=filled, frames=frames)
     return RunResult(
         strategy=strategy,
         ref_coords=ref_coords,

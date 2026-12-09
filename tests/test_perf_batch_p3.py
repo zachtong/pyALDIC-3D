@@ -113,7 +113,12 @@ def test_animation_clears_renderer_caches_per_frame(tmp_path, monkeypatch):
         "20260710000000",
         result,
         {},
-        [FieldImageConfig(field_id="U"), FieldImageConfig(field_id="W")],
+        # Fixed ranges: an auto range first scans every frame's values (one
+        # colorbar per animation), which this stub result does not carry.
+        [
+            FieldImageConfig(field_id="U", auto_range=False, vmin=0.0, vmax=1.0),
+            FieldImageConfig(field_id="W", auto_range=False, vmin=0.0, vmax=1.0),
+        ],
         cameras=("L",),
         fmt="gif",
         include_colorbar=False,

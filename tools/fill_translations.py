@@ -5152,6 +5152,22 @@ for _loc, _entries in _load_batch_file("i18n_batch_audit.py").items():
 for _loc, _entries in _load_batch_file("i18n_batch_calib_setup.py").items():
     TRANSLATIONS[_loc].update(_entries)
 
+# Strain window gap filling (hydrogel post-processing, 2026-12-09).
+for _loc, _entries in _load_batch_file("i18n_batch_fill.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
+# Temporal-FFT tooltips after the al-dic 1.2 port (FFT runs on every frame).
+for _loc, _entries in _load_batch_file("i18n_batch_fft.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
+# Weak-match check (stereo links rescued by surface consistency).
+for _loc, _entries in _load_batch_file("i18n_batch_weak.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
+# Animation export: fields side by side, coordinate axes.
+for _loc, _entries in _load_batch_file("i18n_batch_anim.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
 
 def main() -> int:
     ok = True

@@ -55,6 +55,22 @@ def _to_json_value(v: Any) -> Any:
     return str(v)
 
 
+def pack_node_mask(mask: Any) -> str:
+    """A per-node boolean mask as compact JSON-safe text (base64 of packed bits)."""
+    import base64
+
+    bits = np.packbits(np.asarray(mask, dtype=bool).ravel())
+    return base64.b64encode(bits.tobytes()).decode("ascii")
+
+
+def unpack_node_mask(text: str, n: int) -> np.ndarray:
+    """Inverse of :func:`pack_node_mask` for ``n`` nodes."""
+    import base64
+
+    bits = np.frombuffer(base64.b64decode(text.encode("ascii")), dtype=np.uint8)
+    return np.unpackbits(bits)[: int(n)].astype(bool)
+
+
 def run_param(result: Any, name: str, default: Any = None) -> Any:
     """One value of ``result.meta["run_params"]`` (what was run), or *default*."""
     run_params = (getattr(result, "meta", None) or {}).get("run_params") or {}

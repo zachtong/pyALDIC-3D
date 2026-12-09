@@ -505,6 +505,79 @@ def accept_links(
     return v, n_z, n_e
 
 
+#: Weak-link rescue (hydrogel run): a link whose ZNSSD lies between the ceiling
+#: and ``weak_znssd_max`` is accepted when its 3D point lies on the plane of the
+#: strong links within ``WEAK_RADIUS_STEPS`` node steps (at least
+#: ``WEAK_MIN_NEIGHBOURS`` of them), to ``WEAK_K_SIGMA`` robust residual
+#: deviations of those links plus ``WEAK_FLOOR`` (calibration units, mm).
+STEREO_WEAK_ZNSSD_MAX = 1.0
+WEAK_RADIUS_STEPS = 5.0
+WEAK_MIN_NEIGHBOURS = 6
+WEAK_K_SIGMA = 4.0
+WEAK_FLOOR = 0.005
+
+
+def _triangulate_links(rig, left_pts, right_pts, cam_left: str = "L", cam_right: str = "R"):
+    """World points of stereo links (raw pixels in, NaN rows stay NaN)."""
+    from al_dic_3d.calibration import undistort_points
+    from al_dic_3d.reconstruct.triangulate import triangulate_dlt
+
+    R_l, T_l = rig.pose(cam_left)
+    R_r, T_r = rig.pose(cam_right)
+    R = R_r @ R_l.T
+    T = T_r - R @ T_l
+    xl = undistort_points(np.asarray(left_pts, dtype=np.float64), rig.cameras[cam_left])
+    xr = undistort_points(np.asarray(right_pts, dtype=np.float64), rig.cameras[cam_right])
+    return triangulate_dlt(xl, xr, R, T)
+
+
+def surface_consistent_links(
+    left_pts: NDArray[np.float64],
+    right_pts: NDArray[np.float64],
+    strong: NDArray[np.bool_],
+    candidates: NDArray[np.bool_],
+    rig,
+    radius_px: float,
+    *,
+    min_neighbours: int = WEAK_MIN_NEIGHBOURS,
+    k_sigma: float = WEAK_K_SIGMA,
+    floor: float = WEAK_FLOOR,
+) -> NDArray[np.bool_]:
+    """Candidates whose 3D point lies on the local surface of the strong links.
+
+    For each candidate, the strong links within ``radius_px`` (left image) give
+    an orthogonal-regression plane; the candidate passes when its distance to
+    that plane is at most ``k_sigma`` robust residual deviations (1.4826 MAD) of
+    those links plus ``floor``. A wrong match along the epipolar line puts its
+    point at a wrong depth, off that surface; a candidate with fewer than
+    ``min_neighbours`` strong neighbours cannot be tested and fails.
+    """
+    from scipy.spatial import cKDTree
+
+    strong = np.asarray(strong, dtype=bool)
+    cand = np.asarray(candidates, dtype=bool) & ~strong
+    out = np.zeros(cand.shape, dtype=bool)
+    if not cand.any() or strong.sum() < min_neighbours:
+        return out
+    use = strong | cand
+    pts = np.full((cand.shape[0], 3), np.nan)
+    pts[use] = _triangulate_links(rig, np.asarray(left_pts)[use], np.asarray(right_pts)[use])
+    s_idx = np.flatnonzero(strong & np.isfinite(pts).all(axis=1))
+    if s_idx.size < min_neighbours:
+        return out
+    tree = cKDTree(np.asarray(left_pts, dtype=np.float64)[s_idx])
+    for i in np.flatnonzero(cand & np.isfinite(pts).all(axis=1)):
+        nb = s_idx[tree.query_ball_point(np.asarray(left_pts, dtype=np.float64)[i], radius_px)]
+        if nb.size < min_neighbours:
+            continue
+        q = pts[nb]
+        c = q.mean(axis=0)
+        n = np.linalg.svd(q - c)[2][2]
+        sigma = 1.4826 * float(np.median(np.abs((q - c) @ n)))
+        out[i] = abs(float((pts[i] - c) @ n)) <= k_sigma * sigma + floor
+    return out
+
+
 def accept_field(
     field: DisparityField,
     *,
@@ -512,8 +585,17 @@ def accept_field(
     znssd_max: float | None = STEREO_ZNSSD_MAX,
     epipolar_max_px: float | None = STEREO_EPIPOLAR_MAX_PX,
     stats: dict | None = None,
+    weak_znssd_max: float | None = None,
+    weak_radius_px: float = 40.0,
 ) -> tuple[DisparityField, int, int]:
-    """:func:`accept_links` applied to a :class:`DisparityField` (NaNs the rejects)."""
+    """:func:`accept_links` applied to a :class:`DisparityField` (NaNs the rejects).
+
+    With a ``rig`` and ``weak_znssd_max`` above ``znssd_max``, links rejected
+    only for their correlation (ZNSSD up to ``weak_znssd_max``, on their
+    epipolar line) are given back when :func:`surface_consistent_links` confirms
+    them; ``stats["weak_rescued"]`` counts them and the returned ZNSSD-reject
+    count excludes them.
+    """
     import dataclasses
 
     right = field.left_pts + field.d
@@ -527,7 +609,26 @@ def accept_field(
         epipolar_max_px=epipolar_max_px,
         stats=stats,
     )
-    if n_z == 0 and n_e == 0:
+    if (
+        rig is not None
+        and weak_znssd_max is not None
+        and znssd_max is not None
+        and znssd_max > 0
+        and weak_znssd_max > znssd_max
+        and n_z
+    ):
+        z = np.asarray(field.znssd, dtype=np.float64)
+        cand = field.valid & ~v & (z > znssd_max) & (z <= weak_znssd_max)
+        if cand.any() and epipolar_max_px is not None and epipolar_max_px > 0:
+            dist = np.full(cand.shape[0], np.nan)
+            dist[cand] = epipolar_distance_px(rig, field.left_pts[cand], right[cand])
+            cand &= dist <= float(epipolar_max_px)
+        rescued = surface_consistent_links(field.left_pts, right, v, cand, rig, weak_radius_px)
+        v = v | rescued
+        n_z -= int(rescued.sum())
+        if stats is not None:
+            stats["weak_rescued"] = int(rescued.sum())
+    if n_z == 0 and n_e == 0 and v.sum() == np.asarray(field.valid).sum():
         return field, 0, 0
     d = field.d.copy()
     z = field.znssd.copy()

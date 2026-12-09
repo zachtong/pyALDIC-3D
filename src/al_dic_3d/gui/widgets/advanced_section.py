@@ -117,6 +117,17 @@ class AdvancedSection3D(QWidget):
             ),
         )
         layout.addLayout(self._row(self.tr("Stereo check"), self.stereo_znssd_spin))
+        self.stereo_weak_spin = self._threshold(
+            1.0,
+            4.0,
+            self.tr(
+                "Weak-match check: a left/right match whose correlation mismatch\n"
+                "is above the Stereo check but at most this value is kept when\n"
+                "its 3D point lies on the surface of the stronger matches around\n"
+                "it. Default 1.0; 0 keeps only the Stereo check."
+            ),
+        )
+        layout.addLayout(self._row(self.tr("Weak-match check"), self.stereo_weak_spin))
         self.epipolar_spin = self._threshold(
             2.0,
             50.0,

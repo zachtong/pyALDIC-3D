@@ -15,15 +15,20 @@ mutually-exclusive radio buttons:
 
 Config key: `[matching].init_guess = "seed" | "fft" | "previous"`.
 
-> **What the temporal-search knobs actually control.** Because the 3D pipeline
-> always drives the engine with an *external mesh*, the engine's per-frame FFT
-> forcing and periodic FFT reset are skipped. The FFT integer search therefore
-> runs only on **frame 1** and at **incremental reference switches**. Outside
-> those points, every frame warm-starts from its predecessor. This is why the
-> **Temporal Search** and **Auto-expand** controls in the sidebar grey out when
-> the current mode means no FFT will run (see [Parameters](08-parameters.md)).
-> *Starting Points* with no point placed runs as FFT, so the controls stay
-> active in that case.
+> **What the temporal-search knobs actually control.** With *Starting Points*
+> and *FFT*, the engine's FFT integer search seeds **every frame** against its
+> reference frame (the starting points only shape frame 1). With *Previous
+> frame*, every frame warm-starts from its predecessor and no FFT runs, except
+> at **incremental reference switches**. The **Temporal Search** and
+> **Auto-expand** controls in the sidebar therefore grey out only for
+> *Previous frame* in an accumulative run (see [Parameters](08-parameters.md)).
+>
+> **The frame-1 left/right match does not use FFT.** With starting points, their
+> patches are matched into the right image; without them (*FFT*, or *Starting
+> Points* with none placed), small probe patches spread over the ROI are matched
+> along their epipolar lines and the positions most probes agree on centre the
+> search. This works on wide-baseline rigs whose left/right disparity is far
+> larger than the **Stereo Search** distance.
 
 ## When to use each
 

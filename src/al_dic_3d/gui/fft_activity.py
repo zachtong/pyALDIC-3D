@@ -1,25 +1,24 @@
 """When the temporal-FFT knobs actually bite (A4-1 honesty helper) — Qt-free.
 
-The 3D layer ALWAYS hands the 2D engine an external frame-1 mesh, so the engine
-runs its FFT integer search ONLY when it has no ``U0`` to warm-start from
-(``need_fft = dic_mesh is None or current_U0 is None``; pyALDIC
-``core/pipeline.py``). Two selections make ``current_U0`` None on that path:
+The 3D layer ALWAYS hands the 2D engine an external frame-1 mesh. Since al-dic
+1.2 the engine honours ``DICPara.init_guess_mode`` on that path, and the 3D
+initial-guess modes map onto it (:func:`al_dic_3d.matching.seed.engine_init_guess_mode`):
 
-* ``init_guess == "fft"`` passes ``U0 = None`` — FFT seeds frame 1 (and every
-  reference switch). ``"seed"`` with no point placed falls back to exactly
-  this at run time (fix batch V: the knobs used to be greyed out in that case,
-  precisely when they were in use).
+* ``init_guess == "fft"`` and ``"seed"`` (point placed or not) run the engine's
+  FFT integer search on EVERY frame against its reference; the seed only shapes
+  frame 1's ``U0``.
+* ``init_guess == "previous"`` warm-starts every frame from the previous
+  solution: no FFT runs, except that
 * ``reference_mode == "incremental"`` makes every frame a reference switch,
-  which clears the sibling warm start and forces FFT regardless of
-  ``init_guess`` (the passed ``U0`` only ever seeds frame 1). The ``every_n`` /
-  ``custom`` reference-update policies live only inside incremental mode, so
-  they are covered by the mode check.
+  which clears the warm start and forces FFT regardless of ``init_guess``. The
+  ``every_n`` / ``custom`` reference-update policies live only inside
+  incremental mode, so they are covered by the mode check.
 
-In ``accumulative`` + ``seed`` / ``previous`` a non-None ``U0`` is supplied and
-the per-frame FFT force / periodic ``fft_reset`` are BOTH gated
-``and not mesh_is_external`` — so no FFT ever runs and the ``fft_search`` /
-``fft_auto_expand`` controls are inert no-ops. The GUI greys them out in that
-state so they can never masquerade as large-motion protection they do not give.
+So only ``accumulative`` + ``previous`` leaves the ``fft_search`` /
+``fft_auto_expand`` controls inert. The GUI greys them out in exactly that state
+so they can never masquerade as large-motion protection they do not give (and
+never greys them out while they are in use: before the al-dic 1.2 port they were
+greyed out in accumulative + Starting Points, which now runs FFT every frame).
 """
 
 from __future__ import annotations
@@ -53,8 +52,6 @@ def effective_init_guess(draft: ProjectDraft) -> str:
 def fft_controls_active(draft: ProjectDraft) -> bool:
     """True when ``fft_search`` / ``fft_auto_expand`` can affect the run.
 
-    See the module docstring for the engine conditions. Equivalent to: FFT
-    seeding will run (selected, or Starting Points with none placed), or the
-    reference switches (incremental mode) force it.
+    See the module docstring: everything except accumulative + Previous frame.
     """
-    return effective_init_guess(draft) == "fft" or draft.reference_mode == "incremental"
+    return effective_init_guess(draft) != "previous" or draft.reference_mode == "incremental"

@@ -47,6 +47,7 @@ ALLOWED_OVERRIDES: frozenset[str] = frozenset(
         "specimen_R",
         "strain_type",  # Q3: GL / infinitesimal / Eulerian-Almansi
         "edge_trim_alpha",  # Q4: VSG-support edge trim
+        "fill_gaps",  # interpolate ROI nodes without a measured point first
     }
 )
 
@@ -105,7 +106,25 @@ class StrainController3D:
             roi_mask=roi_mask,
             progress_cb=progress_cb,
             stop_event=stop_event,
+            fill_nodes=self._roi_nodes(result) if override.get("fill_gaps") else None,
         )
+
+    def _roi_nodes(self, result: RunResult) -> np.ndarray:
+        """The run's in-ROI nodes: recorded by the run, else the drawn ROI, else measured."""
+        from al_dic_3d.export.params import unpack_node_mask
+
+        n = int(result.reconstruction.n_pts)
+        packed = (result.meta or {}).get("roi_nodes")
+        if isinstance(packed, str):
+            return unpack_node_mask(packed, n)
+        drawn = self._workflow.state.draft.roi_mask_array
+        if drawn is not None:
+            m = np.asarray(drawn) > 0
+            rc = np.nan_to_num(np.asarray(result.ref_coords, dtype=np.float64), nan=-1.0)
+            xi = np.clip(np.round(rc[:, 0]).astype(int), 0, m.shape[1] - 1)
+            yi = np.clip(np.round(rc[:, 1]).astype(int), 0, m.shape[0] - 1)
+            return m[yi, xi]
+        return np.isfinite(result.reconstruction.points).all(axis=2).any(axis=0)
 
     def apply(self, strain: StrainResult3D) -> RunResult:
         """Replace ``state.result`` with a copy carrying ``strain`` (frozen-safe).

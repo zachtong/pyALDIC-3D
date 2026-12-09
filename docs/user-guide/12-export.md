@@ -93,6 +93,21 @@ Then, for each **selected** field:
 | `max_shear`, `von_mises` | `(T, N)` | strain invariants |
 | `strain_valid` | `(T, N)` bool | edge-trim ∪ crack-trim mask (`True` = show), appended when strain is trimmed |
 
+The archive also carries, when available:
+
+| Variable | Shape | Meaning |
+|----------|-------|---------|
+| `roi_nodes` | `(N,)` bool | nodes inside the ROI the run used |
+| `strain_frames` | `(N, 3, 3)` | per node, the axes (columns x, y, z, world frame) the strain is reported in |
+| `U_strain_frame` | `(T, N, 3)` | displacement components along those axes, in **mm** — the displacement in the same frame as the strain |
+| `strain_filled` | `(T, N)` bool | nodes whose strain was computed from interpolated data (**Fill gaps in the ROI**) |
+
+`U`, `V`, `W` are components in the left-camera frame (x right, y down the image,
+z along the optical axis), not in the strain frame; use `U_strain_frame` to plot
+displacement and strain in one frame. The parameters file also records the
+starting points, the left/right disparity offset, the ROI mask file and the
+image lists of the run.
+
 While rigid-body motion is removed (Strain window, **RIGID MOTION**, or
 `[rigid_motion]` in a config), `points3D` and every displacement field hold the
 **corrected** values, and the archive adds:
@@ -173,8 +188,22 @@ Frame range / Include colorbar) plus:
   faster and smaller but choppier; the playback fps scales down by the same
   factor so real duration is preserved.
 - **Resolution (long edge)** — same presets as Images.
+- **All fields side by side in one video** — one video per camera with every
+  enabled field next to the others, each with its own colorbar
+  (`<camera>_<field1>+<field2>….mp4`), instead of one video per field.
+- **Show coordinate axes** — draws, lower left, the axes each field is reported
+  in: displacement in the left-camera frame (y down the image, z away from the
+  camera), strain in its strain frame (by default y up the image, z towards the
+  viewer). A dot means towards the viewer, a cross away.
+- **Crop to the ROI** — shows only the region of interest and a small margin,
+  at full image resolution, instead of the whole camera image.
 
-> MP4 uses the encoder bundled with OpenCV (mp4v, with XVID as a fallback);
+With **Auto** range a field gets **one** colour range for the whole animation:
+the lowest and highest of the ranges the canvas would show frame by frame, so
+the colorbar does not change while the video plays.
+
+> MP4 is written as H.264 when OpenCV can encode it (browsers and presentation
+> software open it), otherwise mp4v, with XVID as a last fallback;
 > odd frame sizes are padded to even. If no encoder opens, the export fails
 > with an error instead of reporting success. GIFs are written frame by frame,
 > so memory stays small even for long sequences, and they play at the chosen

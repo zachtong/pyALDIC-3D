@@ -54,17 +54,30 @@ For a **curved** surface the displacement gradients must be taken in the local
 tangent plane, not the camera frame. For each node's neighbourhood (reference 3D
 coords `X = ref_3d[neighbours]`):
 
-1. Least-squares fit the local **surface** plane `Z = a·X + b·Y + c`:
+1. Fit the local **surface** plane by orthogonal regression: the plane through
+   the centroid of the neighbourhood whose normal `n` is the smallest principal
+   axis of the neighbours' covariance (the plane that minimises the distances
+   normal to it).
 
-   ```
-   [X  Y  1] · [a b c]ᵀ = Z              (solve for a, b, c)
-   ```
+   MATLAB `PlaneFit3_Quadtree.m` fits `Z = a·X + b·Y + c` instead, which
+   minimises the camera-Z residuals. On a steep or curved window (a rounded
+   specimen edge, a strongly tilted surface) that plane is not tangent: the
+   reference surface keeps an in-plane slope in its own frame (−0.7 to −1.2 at
+   the rounded edge of a hydrogel specimen) and the strain then changes with
+   rigid-body rotation (ε_yy 0.3 % vs 3.0 % there, with and without a 1.3°
+   tilt removed). In the orthogonal-regression frame the reference has no
+   in-plane slope by construction, so the Green–Lagrange strain of §4 is exactly
+   rigid-motion invariant. On a flat window both planes coincide.
+
+   A window whose neighbours lie on a line (middle principal variance below
+   1e-10 of the largest) defines no plane; it falls back to the `Z = a·X + b·Y + c`
+   fit and its least-squares (min-norm) solution.
 
 2. Build an orthonormal tangent frame `R = [x̂, ŷ, ẑ]` (columns) from the plane
    normal (MATLAB `PlaneFit3_Quadtree.m:99–102`):
 
    ```
-   ẑ = normalize([a, b, −1])             (surface normal)
+   ẑ = ±n, oriented towards the cameras (negative world Z), as [a, b, −1] is
    x̂ = normalize([1,0,0] − ([1,0,0]·ẑ) ẑ)   (world +X projected onto the plane)
    ŷ = ẑ × x̂
    ```

@@ -126,6 +126,47 @@ def test_temporal_u0_per_mode():
     assert temporal_u0("seed", f0, f1, None, 4) is None
 
 
+def test_engine_init_guess_mode_mapping():
+    """al-dic >= 1.2 honours the engine mode with an external mesh: map each 3D mode."""
+    from al_dic_3d.matching.seed import engine_init_guess_mode
+
+    assert engine_init_guess_mode("previous") == "previous"  # warm-start chain, no FFT
+    assert engine_init_guess_mode("fft") == "fft"  # FFT search on every frame
+    assert engine_init_guess_mode("seed") == "fft"  # seed only sets frame 1
+    with pytest.raises(ValueError, match="init_guess"):
+        engine_init_guess_mode("bogus")
+
+
+@pytest.mark.parametrize(("init_guess", "expected"), [("previous", "previous"), ("fft", "fft")])
+def test_track_both_passes_engine_init_guess_mode(monkeypatch, init_guess, expected):
+    """Both cameras' engine runs carry the engine mode that matches the 3D mode."""
+    import al_dic_3d.matching.temporal as temporal
+    from al_dic_3d.matching import get_strategy
+    from al_dic_3d.matching.contracts import CorrespondenceConfig
+    from al_dic_3d.matching.primitives import make_local_dicpara
+    from al_dic_3d.sequence import ArrayFrameProvider, StereoSequence
+    from tests.test_track_both_e2e import IMG, _build_scene
+
+    seen: list[str] = []
+    real = temporal.run_aldic
+
+    def recording(para, *args, **kwargs):
+        seen.append(para.init_guess_mode)
+        return real(para, *args, **kwargs)
+
+    monkeypatch.setattr(temporal, "run_aldic", recording)
+    _l1, rig, _r, _t, _hl, _hr, left_frames, right_frames = _build_scene()
+    seq = StereoSequence(
+        providers={"L": ArrayFrameProvider(left_frames), "R": ArrayFrameProvider(right_frames)}
+    )
+    para = make_local_dicpara(img_size=(IMG, IMG), roi=(45, 175, 45, 215), winsize=32)
+    mesh_L = temporal.build_grid_mesh(para, IMG, IMG)
+    get_strategy("track_both")().compute(
+        seq, rig, mesh_L, CorrespondenceConfig(strategy="track_both", init_guess=init_guess)
+    )
+    assert seen == [expected, expected]  # left and right camera tracks
+
+
 # --- config plumbing --------------------------------------------------------------
 
 

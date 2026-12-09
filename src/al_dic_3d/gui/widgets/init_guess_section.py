@@ -122,10 +122,11 @@ class InitGuessSection3D(QWidget):
         self._rb_fft = QRadioButton(self.tr("FFT (cross-correlation)"))
         self._rb_fft.setToolTip(
             self.tr(
-                "Full-grid cross-correlation seeds frame 1 (and every reference\n"
-                "switch in incremental mode); later frames warm-start from the\n"
-                "previous solution. Robust default — the search radius is the\n"
-                "Temporal Search parameter."
+                "Full-grid FFT cross-correlation seeds every frame's temporal\n"
+                "match; the search radius is the Temporal Search parameter.\n"
+                "The frame-1 left-right match does not use FFT: without a\n"
+                "Starting Point, probe patches matched along the epipolar lines\n"
+                "centre its search."
             )
         )
         layout.addWidget(self._rb_fft)

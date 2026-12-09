@@ -285,8 +285,12 @@ def render_field_frame(
     output_max_dim: int = 0,
     renderer: FieldmapRenderer | None = None,
     barrier_mask: NDArray | None = None,
+    crop: tuple[int, int, int, int] | None = None,
 ) -> tuple[NDArray[np.uint8], float, float] | None:
     """Render one field frame composited over the camera image -> BGR uint8.
+
+    ``crop`` = ``(x0, x1, y0, y1)`` image pixels keeps only that box (before
+    the ``output_max_dim`` scaling, so the box keeps its full resolution).
 
     Args:
         result: the completed run.
@@ -365,6 +369,10 @@ def render_field_frame(
         else np.zeros((H, W, 3), dtype=np.uint8)
     )
     composed = _composite_overlay(bg_bgr, rgba, xg, yg, out_step, float(cfg.opacity))
+    if crop is not None:
+        x0, x1, y0, y1 = (int(v) for v in crop)
+        composed = composed[y0:y1, x0:x1]
+        H, W = composed.shape[:2]
 
     out_h, out_w = output_shape_for((H, W), output_max_dim)
     if (out_h, out_w) != (H, W):
@@ -376,6 +384,7 @@ def background_only_frame(
     bg_image: NDArray[np.uint8] | None,
     img_shape: tuple[int, int],
     output_max_dim: int,
+    crop: tuple[int, int, int, int] | None = None,
 ) -> NDArray[np.uint8] | None:
     """The frame the canvas shows when there is no field to draw: the image alone.
 
@@ -389,6 +398,9 @@ def background_only_frame(
         if h <= 0 or w <= 0:
             return None
         bgr = np.zeros((h, w, 3), dtype=np.uint8)
+    if crop is not None:
+        x0, x1, y0, y1 = (int(v) for v in crop)
+        bgr = bgr[y0:y1, x0:x1]
     out_h, out_w = output_shape_for(bgr.shape[:2], output_max_dim)
     if (out_h, out_w) != bgr.shape[:2]:
         bgr = cv2.resize(bgr, (out_w, out_h), interpolation=cv2.INTER_AREA)

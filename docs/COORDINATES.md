@@ -95,3 +95,21 @@ assert X_rec ≈ X   (atol 1e-9 with zero distortion; ~1e-6 with distortion,
 
 If this test ever fails, a coordinate convention has drifted — fix the code, never
 the test.
+
+## 8. Axes of the results: displacement vs strain
+
+- **Displacement `U, V, W`** (display, CSV, `points3D`, `U`/`V`/`W` arrays) are
+  components in the **world frame** of section 4: `U` along the left camera's
+  image `u` direction, `V` along `v` (down the image), `W` along its optical axis
+  (away from the camera).
+- **Strain** is reported in the frame chosen in the Strain window. The default,
+  *Surface tangent plane*, is a per-node frame from the orthogonal-regression
+  plane of the node's reference window (docs/strain3d_math.md section 2):
+  `ẑ` = surface normal **towards the cameras** (out of the surface, towards the
+  viewer), `x̂` = world `+X` projected onto the plane, `ŷ = ẑ × x̂`, which points
+  **up** the image. It is right-handed; `ε_xy` signs refer to these axes, not to
+  the image's downward `v`.
+- **Same axes for both**: npz/mat exports of a result with strain carry
+  `strain_frames` `(n_pts, 3, 3)` (columns `x̂, ŷ, ẑ` per node) and
+  `U_strain_frame` `(n_frames, n_pts, 3)` — the displacement projected onto each
+  node's strain axes (mm), i.e. the components that belong with that node's strain.

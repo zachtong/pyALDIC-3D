@@ -42,7 +42,7 @@ from numpy.typing import NDArray
 # locked-down profile) — see al_dic_3d._numba_compat.
 from al_dic_3d._numba_compat import HAS_NUMBA, JIT_CACHE, njit, prange
 
-MODE_LOCAL = 0  # per-node tangent frame from a local plane fit
+MODE_LOCAL = 0  # per-node tangent frame from a local orthogonal-regression plane
 MODE_CAMERA0 = 1  # world frame, keeps the z-derivative row
 MODE_SPECIFIC = 2  # fixed specimen frame (rmat)
 
@@ -50,6 +50,8 @@ MODE_SPECIFIC = 2  # fixed specimen frame (rmat)
 # diagonal, PSD -> det in [0, 1]).  1e-4 keeps the worst accepted cond(C)
 # ~ 2.6e6 (see module docstring); healthy VSG windows sit at det >= 1e-2.
 _DEGENERATE_DET = 1e-4
+# Same line-not-plane gate as gradients._PLANE_RCOND (kept equal by a test).
+_PLANE_RCOND = 1e-10
 
 if HAS_NUMBA:
 
@@ -121,7 +123,9 @@ if HAS_NUMBA:
         return x, det, True
 
     @njit(parallel=True, cache=JIT_CACHE)
-    def _fit_kernel(pts, dsp, nbr, counts, min_nbr, mode, rmat, degen_tol):  # pragma: no cover
+    def _fit_kernel(  # pragma: no cover
+        pts, dsp, nbr, counts, min_nbr, mode, rmat, degen_tol, plane_rcond
+    ):
         """Per-node displacement-gradient fit over the padded neighbour table.
 
         Args:
@@ -133,6 +137,8 @@ if HAS_NUMBA:
             mode:    MODE_LOCAL / MODE_CAMERA0 / MODE_SPECIFIC.
             rmat:    (3, 3) fixed frame for MODE_SPECIFIC (columns x/y/z hat).
             degen_tol: scaled-determinant gate -> caller's lstsq fallback.
+            plane_rcond: middle/largest principal variance below which a local
+                window is a line (no plane) -> caller's lstsq fallback.
 
         Returns:
             ``(coef, degen)``: (nf, 3, 3) gradients (NaN for skipped nodes) and
@@ -208,39 +214,55 @@ if HAS_NUMBA:
                 zhx = rmat[0, 2]
                 zhy = rmat[1, 2]
                 zhz = rmat[2, 2]
-            else:  # local: plane fit [dx, dy, 1] -> dz, then tangent frame
+            else:  # local: orthogonal-regression (PCA) plane -> tangent frame
+                s0 = 0.0
+                s1 = 0.0
+                s2 = 0.0
+                cov = np.zeros((3, 3))
                 for j in range(cnt):
                     k = nbr[i, j]
                     a0 = pts[k, 0] - px
                     a1 = pts[k, 1] - py
                     a2 = pts[k, 2] - pz
-                    m[0, 0] += a0 * a0
-                    m[0, 1] += a0 * a1
-                    m[0, 2] += a0
-                    m[1, 1] += a1 * a1
-                    m[1, 2] += a1
-                    b[0, 0] += a0 * a2
-                    b[1, 0] += a1 * a2
-                    b[2, 0] += a2
-                m[2, 2] = cnt
-                m[1, 0] = m[0, 1]
-                m[2, 0] = m[0, 2]
-                m[2, 1] = m[1, 2]
-                sol, det, ok = _solve_scaled(m, b, 3)
-                if not ok or det < degen_tol:
+                    s0 += a0
+                    s1 += a1
+                    s2 += a2
+                    cov[0, 0] += a0 * a0
+                    cov[0, 1] += a0 * a1
+                    cov[0, 2] += a0 * a2
+                    cov[1, 1] += a1 * a1
+                    cov[1, 2] += a1 * a2
+                    cov[2, 2] += a2 * a2
+                s0 /= cnt
+                s1 /= cnt
+                s2 /= cnt
+                cov[0, 0] -= cnt * s0 * s0
+                cov[0, 1] -= cnt * s0 * s1
+                cov[0, 2] -= cnt * s0 * s2
+                cov[1, 1] -= cnt * s1 * s1
+                cov[1, 2] -= cnt * s1 * s2
+                cov[2, 2] -= cnt * s2 * s2
+                cov[1, 0] = cov[0, 1]
+                cov[2, 0] = cov[0, 2]
+                cov[2, 1] = cov[1, 2]
+                val, vec = np.linalg.eigh(cov)
+                if val[1] <= plane_rcond * val[2]:  # a line, not a plane: fallback
                     degen[i] = True
                     continue
-                pa = sol[0, 0]
-                pb = sol[1, 0]
-                # tangent_frame((a, b)): z = norm([a, b, -1]); x = norm(e1 - z0*z)
-                zn = np.sqrt(pa * pa + pb * pb + 1.0)
-                zhx = pa / zn
-                zhy = pb / zn
-                zhz = -1.0 / zn
+                zhx = vec[0, 0]
+                zhy = vec[1, 0]
+                zhz = vec[2, 0]
+                if zhz > 0.0:  # towards the cameras, like [a, b, -1]
+                    zhx = -zhx
+                    zhy = -zhy
+                    zhz = -zhz
                 xhx = 1.0 - zhx * zhx
                 xhy = -zhx * zhy
                 xhz = -zhx * zhz
                 xn = np.sqrt(xhx * xhx + xhy * xhy + xhz * xhz)
+                if xn <= 1e-12:  # surface normal along world X: no x_hat
+                    degen[i] = True
+                    continue
                 xhx /= xn
                 xhy /= xn
                 xhz /= xn
@@ -315,6 +337,7 @@ def fit_kernel(
         np.int64(mode),
         np.ascontiguousarray(rmat, dtype=np.float64),
         _DEGENERATE_DET,
+        _PLANE_RCOND,
     )
 
 

@@ -85,6 +85,10 @@ class CorrespondenceConfig:
     # links scoring above this ZNSSD, or further than this from their epipolar
     # line (right-image px), are rejected. <= 0 disables either check.
     stereo_znssd_max: float = 0.6
+    # Weak links up to this ZNSSD are kept when their 3D point lies on the
+    # surface of the strong links around them (matching.stereo.accept_field);
+    # <= stereo_znssd_max (e.g. 0) turns the rescue off.
+    stereo_weak_znssd_max: float = 1.0
     stereo_epipolar_max_px: float = 2.0
     # Fix batch V: when a stop lands while the FIRST camera is still tracking,
     # finish the second camera over the frames the first one kept (ignoring the

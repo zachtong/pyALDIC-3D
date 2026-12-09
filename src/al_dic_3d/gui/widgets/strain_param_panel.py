@@ -26,6 +26,7 @@ from al_dic.gui.theme import COLORS
 from al_dic.gui.widgets.double_spin import LocaleSafeDoubleSpinBox
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
     QFormLayout,
     QHBoxLayout,
@@ -170,6 +171,22 @@ class StrainParamPanel3D(QWidget):
         self._edge_trim_readout.setVisible(False)
         layout.addRow("", self._edge_trim_readout)
 
+        # Gap filling (hydrogel run): interpolate ROI nodes without a measured
+        # point before the fit, so a patchy field still yields a full strain map.
+        self._fill_cb = QCheckBox(self.tr("Fill gaps in the ROI"))
+        self._fill_cb.setChecked(False)
+        self._fill_cb.setToolTip(
+            self.tr(
+                "Interpolates the reference position and displacement of every\n"
+                "ROI node without a measured point (smooth interpolation inside\n"
+                "the measured area, thin-plate spline at its rim) before the\n"
+                "strain fit, so every ROI node gets a strain value.\n"
+                "Filled nodes are interpolated, not measured; the export marks\n"
+                "them (strain_filled). Displacement is never changed."
+            )
+        )
+        layout.addRow("", self._fill_cb)
+
         # Batch C item 5: honest, read-only crack-aware state indicator — shown
         # only when the run's ROI mask carried a thin crack barrier (mesh cut +
         # crack-aware strain gauge, edge-trim and rendering are all active).
@@ -268,6 +285,7 @@ class StrainParamPanel3D(QWidget):
         self._win_spin.valueChanged.connect(self._on_window_changed)
         self._type_combo.currentIndexChanged.connect(self._mark_dirty)  # Q3 stale hint
         self._edge_trim_spin.valueChanged.connect(self._mark_dirty)  # Q4 stale hint
+        self._fill_cb.toggled.connect(self._mark_dirty)
         self._smooth_combo.currentIndexChanged.connect(self._mark_dirty)
         self._coord_combo.currentIndexChanged.connect(self._on_coord_changed)
         self._refresh_warning()
@@ -289,6 +307,7 @@ class StrainParamPanel3D(QWidget):
             "specimen_R": self._specimen_R if coordinate == "specific" else None,
             "strain_type": _STRAIN_TYPE_CODES[self._type_combo.currentIndex()],  # Q3
             "edge_trim_alpha": float(self._edge_trim_spin.value()),  # Q4
+            "fill_gaps": bool(self._fill_cb.isChecked()),
         }
 
     def strain_type(self) -> str:

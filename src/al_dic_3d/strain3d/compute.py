@@ -22,7 +22,12 @@ from numpy.typing import NDArray
 
 from al_dic_3d.strain3d import kernels
 from al_dic_3d.strain3d.edgetrim import edge_trim_mask
-from al_dic_3d.strain3d.gradients import MIN_NEIGHBORS, fit_gradients, strain_tensor
+from al_dic_3d.strain3d.gradients import (
+    MIN_NEIGHBORS,
+    fit_gradients,
+    local_frames,
+    strain_tensor,
+)
 from al_dic_3d.strain3d.model import STRAIN_FIELDS, StrainResult3D
 
 if TYPE_CHECKING:
@@ -111,6 +116,47 @@ def smooth_displacement(
     return out
 
 
+def fill_gaps(
+    ref_2d: NDArray[np.float64],
+    values: NDArray[np.float64],
+    known: NDArray[np.bool_],
+    target: NDArray[np.bool_],
+) -> tuple[NDArray[np.float64], NDArray[np.bool_]]:
+    """``(values, filled)`` with the ``target & ~known`` rows interpolated from ``known``.
+
+    C1 Clough-Tocher interpolation over the reference 2D node positions inside
+    the hull of the known nodes, a local thin-plate spline outside it (both
+    reproduce an affine field exactly). Rows that cannot be filled (fewer than
+    three known nodes) stay as they were; ``filled`` marks the rows that were.
+    """
+    out = np.array(values, dtype=np.float64, copy=True)
+    need = np.asarray(target, dtype=bool) & ~np.asarray(known, dtype=bool)
+    filled = np.zeros(need.shape, dtype=bool)
+    src = np.flatnonzero(known)
+    if not need.any() or src.size < 3:
+        return out, filled
+    from scipy.interpolate import CloughTocher2DInterpolator, RBFInterpolator
+    from scipy.spatial import QhullError
+
+    xy, vals = ref_2d[src], out[src]
+    try:
+        out[need] = CloughTocher2DInterpolator(xy, vals)(ref_2d[need])
+    except (QhullError, ValueError):  # collinear / degenerate known set
+        out[need] = np.nan
+    rest = need & ~np.isfinite(out).all(axis=1)
+    if rest.any():
+        k = int(min(64, src.size))
+        try:
+            out[rest] = RBFInterpolator(xy, vals, kernel="thin_plate_spline", neighbors=k)(
+                ref_2d[rest]
+            )
+        except (np.linalg.LinAlgError, ValueError):
+            pass
+    filled = need & np.isfinite(out).all(axis=1)
+    out[need & ~filled] = values[need & ~filled]
+    return out, filled
+
+
 def compute_surface_strain(
     reconstruction: Reconstruction3D,
     ref_2d: NDArray[np.float64],
@@ -126,6 +172,7 @@ def compute_surface_strain(
     roi_mask: NDArray[np.float64] | None = None,
     progress_cb: ProgressCb | None = None,
     stop_event: threading.Event | Callable[[], bool] | None = None,
+    fill_nodes: NDArray[np.bool_] | None = None,
 ) -> StrainResult3D:
     """Compute surface strain for every frame of a reconstruction.
 
@@ -156,6 +203,11 @@ def compute_surface_strain(
         stop_event: cooperative cancel — a ``threading.Event`` (or any
             ``() -> bool`` callable), checked before every frame; tripping it
             raises ``RuntimeError("cancelled")``.
+        fill_nodes: optional ``(n_pts,)`` bool — the nodes (normally the ROI's)
+            whose missing reference position / displacement are interpolated
+            (:func:`fill_gaps`) before the fit, so each of them gets a strain
+            value; flagged per frame in ``StrainResult3D.filled``. ``None``
+            (default) computes on the measured points only.
 
     Returns:
         A :class:`StrainResult3D`; frame 0 is all-zero strain (zero displacement).
@@ -163,6 +215,14 @@ def compute_surface_strain(
     ref_2d = np.asarray(ref_2d, dtype=np.float64).reshape(-1, 2)
     ref_3d = np.asarray(reconstruction.points[0], dtype=np.float64)
     n_frames, n_pts = reconstruction.n_frames, reconstruction.n_pts
+    filled = None
+    if fill_nodes is not None:
+        target = np.asarray(fill_nodes, dtype=bool).reshape(-1) & np.isfinite(ref_2d).all(axis=1)
+        if target.shape != (n_pts,):
+            raise ValueError(f"fill_nodes must be ({n_pts},), got {target.shape}")
+        ref_known = np.isfinite(ref_3d).all(axis=1)
+        ref_3d, ref_filled = fill_gaps(ref_2d, ref_3d, ref_known, target)
+        filled = np.zeros((n_frames, n_pts), dtype=bool)
 
     strain_length = (strain_size - 1) * winstepsize + 1
     vsg_radius = 0.5 * strain_length
@@ -183,6 +243,15 @@ def compute_surface_strain(
         if stop_fn is not None and stop_fn():
             raise RuntimeError("cancelled")
         disp = np.asarray(reconstruction.displacement[k], dtype=np.float64)
+        if filled is not None:
+            known = np.isfinite(disp).all(axis=1) & ref_known
+            if k == 0:  # the reference frame: zero displacement by definition
+                disp = np.where((target & ~known)[:, None], 0.0, disp)
+                filled[0] = ref_filled
+            else:
+                disp, filled[k] = fill_gaps(
+                    ref_2d, disp, known, target & np.isfinite(ref_3d).all(1)
+                )
         if smooth_sigma > 0:
             disp = smooth_displacement(ref_2d, disp, smooth_sigma)
         coef = fit_gradients(
@@ -214,4 +283,14 @@ def compute_surface_strain(
         if progress_cb is not None:
             progress_cb((k + 1) / n_frames, f"strain frame {k + 1}/{n_frames}")
 
-    return StrainResult3D(**fields, n_trimmed=n_trimmed, strain_valid=strain_valid)
+    frames = local_frames(
+        ref_2d,
+        ref_3d,
+        vsg_radius,
+        coordinate=coordinate,
+        specimen_R=specimen_R,
+        min_neighbors=min_neighbors,
+    )
+    return StrainResult3D(
+        **fields, n_trimmed=n_trimmed, strain_valid=strain_valid, filled=filled, frames=frames
+    )
