@@ -37,8 +37,9 @@ pyvista==0.49.0
 pyvistaqt==0.13.1
 vtk==9.7.0
 matplotlib==3.11.1
-# 1.0.4 (was 0.7.2): re-trims an external mesh from its untrimmed copy.
-al-dic==1.0.4
+# 1.2.0 (was 1.0.4): honours the initial-guess mode with an external mesh (FFT on
+# every frame) and interpolates with prefiltered cubic B-splines.
+al-dic==1.2.0
 # Direct since fix batch V: export/gifstream.py streams GIFs through Pillow.
 pillow==12.3.0
 # Transitive (al-dic's own GIF export); pinned because it is bundled.

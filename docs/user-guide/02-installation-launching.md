@@ -93,7 +93,7 @@ al-dic-3d --version
 prints the name and the installed version, for example:
 
 ```
-al-dic-3d 1.5.0
+al-dic-3d 1.6.0
 ```
 
 To check that an installation works end to end — images and videos in

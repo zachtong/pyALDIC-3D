@@ -9,6 +9,8 @@ GitHub release notes for a tag are this file's section for that version.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-09
+
 Found on a hydrogel heated under two cameras with a 37° stereo angle and a
 glossy surface: the first left/right match failed without a starting point,
 the strain map was nearly empty, the strain changed with rigid-body motion at
@@ -829,7 +831,8 @@ as a Windows installer on the GitHub release, and archived on Zenodo
   without Python: a per-user install that needs no administrator rights. It is
   not code-signed, so SmartScreen asks for confirmation on first run.
 
-[Unreleased]: https://github.com/zachtong/pyALDIC-3D/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/zachtong/pyALDIC-3D/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/zachtong/pyALDIC-3D/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/zachtong/pyALDIC-3D/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/zachtong/pyALDIC-3D/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/zachtong/pyALDIC-3D/compare/v1.4.0...v1.4.1
