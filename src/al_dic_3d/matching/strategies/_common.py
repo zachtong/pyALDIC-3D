@@ -10,7 +10,12 @@ from typing import TYPE_CHECKING
 import numpy as np
 from numpy.typing import NDArray
 
-from al_dic_3d.matching.seed import match_seed_patch, resolve_init_guess, uniform_u0
+from al_dic_3d.matching.seed import (
+    engine_init_guess_mode,
+    match_seed_patch,
+    resolve_init_guess,
+    uniform_u0,
+)
 from al_dic_3d.matching.seed_propagation import SeedU0Result, build_seed_u0
 
 if TYPE_CHECKING:
@@ -106,6 +111,16 @@ def resolve_init(
     if offset is None and mode == "seed" and primary is not None:
         offset = match_seed_patch(left0, right0, primary)
     return mode, offset
+
+
+def with_engine_init_guess(para: DICPara, mode: str) -> DICPara:
+    """``para`` with the engine's frames >= 2 initial-guess mode for the 3D ``mode``.
+
+    See :func:`al_dic_3d.matching.seed.engine_init_guess_mode`.
+    """
+    import dataclasses
+
+    return dataclasses.replace(para, init_guess_mode=engine_init_guess_mode(mode))
 
 
 def temporal_u0(

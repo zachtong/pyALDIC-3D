@@ -51,6 +51,7 @@ from al_dic_3d.matching.strategies._common import (
     stereo_search_centre,
     stereo_seed_u0,
     temporal_camera_u0,
+    with_engine_init_guess,
 )
 from al_dic_3d.matching.strategy import register_strategy
 from al_dic_3d.matching.temporal import (
@@ -267,6 +268,7 @@ class TrackBothStrategy:
         # Initial-guess resolution (F2): effective mode + seed-derived stereo
         # offset (an explicit cfg.disparity_offset overrides the seed match).
         init_mode, stereo_offset = resolve_init(cfg, left[0], right[0])
+        para_L = with_engine_init_guess(para_L, init_mode)
         seeds_L = effective_seed_points(cfg) if init_mode == "seed" else ()
         primary_L = seeds_L[0] if seeds_L else cfg.seed_point  # single-seed fallback
 
@@ -394,6 +396,7 @@ class TrackBothStrategy:
             fft_auto_expand=self.fft_auto_expand,
             frame_schedule=cfg.schedule_R,
         )
+        para_R = with_engine_init_guess(para_R, init_mode)
         mesh_R = build_grid_mesh(para_R, img_h, img_w)
         # Batch C item 1 + C2: cut the right camera's external mesh at any thin
         # crack barrier its reference mask carries (warped from the left one

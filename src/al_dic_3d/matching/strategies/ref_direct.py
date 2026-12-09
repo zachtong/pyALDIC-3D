@@ -55,6 +55,7 @@ from al_dic_3d.matching.strategies._common import (
     stereo_seed_u0,
     temporal_camera_u0,
     track_band,
+    with_engine_init_guess,
 )
 from al_dic_3d.matching.strategy import register_strategy
 from al_dic_3d.matching.temporal import temporal_track
@@ -140,6 +141,7 @@ class RefDirectStrategy:
         # Initial-guess resolution (F2): effective mode + seed-derived stereo
         # offset (an explicit cfg.disparity_offset overrides the seed match).
         init_mode, stereo_offset = resolve_init(cfg, left[0], right[0])
+        para_L = with_engine_init_guess(para_L, init_mode)
         seeds_L = effective_seed_points(cfg) if init_mode == "seed" else ()
         primary_L = seeds_L[0] if seeds_L else cfg.seed_point  # single-seed fallback
 
