@@ -78,15 +78,12 @@ Half-width (in pixels) of the FFT integer search for frame-to-frame motion.
 Spinbox range **8–400**, default **20 px**. Config key:
 `[matching].fft_search = 20`.
 
-> **Honest scope of the temporal-search controls.** Because the 3D pipeline
-> drives the engine with an external mesh, the FFT temporal search runs **only
-> in the frame-1 FFT initialization and at incremental reference switches** —
-> not on every frame. The sidebar reflects this: the Temporal Search spinbox
-> (and the Auto-expand checkbox below) are **greyed out** whenever the current
-> Initial Guess / Tracking Mode means no FFT will run. In *Previous frame* mode
-> in an accumulative run, for example, no temporal FFT runs at all, so the knob
-> is inert. *Starting Points* with no point placed does run the FFT, so the
-> controls stay active then.
+> **Scope of the temporal-search controls.** With *Starting Points* or *FFT*
+> as the initial guess, the FFT temporal search seeds every frame. With
+> *Previous frame*, no temporal FFT runs except at incremental reference
+> switches. The Temporal Search spinbox (and the Auto-expand checkbox below) are
+> therefore **greyed out** only for *Previous frame* in an accumulative run,
+> where they have no effect.
 
 The spinbox tooltip also shows image-derived caps: the effective start is
 clamped to about `min(H,W)/4 − subset`, and Auto-expand grows the region up to
@@ -117,8 +114,8 @@ In the collapsed **ADVANCED** section, **Auto-expand FFT search on clipped
 peaks** (checked by default) retries the FFT with a larger search region when
 the integer peak lands on the search boundary (a sign the real motion is
 larger). Config key `[matching].fft_auto_expand = true`. Leave it on unless you
-are debugging FFT behaviour. Like the Temporal Search knob, it is inert when no
-FFT runs.
+are debugging FFT behaviour. Like the Temporal Search knob, it is inert (greyed
+out) for *Previous frame* in an accumulative run.
 
 ## Advanced: Result checks
 
@@ -146,9 +143,17 @@ sets how strict the checks are (0 turns a check off; each spin box then reads
   points correlate poorly; lower it for stricter results.
 - **Stereo check** (default **0.6**, correlation 0.7; config
   `[matching].stereo_znssd_max`) — the largest correlation mismatch a frame-1
-  left/right match may have. On a rough surface seen at a large stereo angle,
-  correct matches can correlate at about 0.7 and many fail the default; the run
-  log says so, and 1.0 (correlation 0.5) is a good starting value there.
+  left/right match may have. On a rough or glossy surface seen at a large
+  stereo angle, correct matches can correlate at about 0.7 and many fail it;
+  the **Weak-match check** below keeps those that are geometrically consistent.
+- **Weak-match check** (default **1.0**; config
+  `[matching].stereo_weak_znssd_max`) — a left/right match whose mismatch lies
+  between the Stereo check and this value is kept when its 3D point lies on the
+  local surface of the stronger matches around it (within about five node
+  steps); a wrong match lands at a wrong depth, off that surface, and stays out.
+  On a hydrogel whose surface glare differed between the two views this kept
+  69 % of the ROI instead of 38 %, with the same surface smoothness as the
+  strong matches. 0 keeps only the Stereo check.
 - **Epipolar limit** (default **2 px**; config
   `[matching].stereo_epipolar_max_px`) — how far a left/right match may lie from
   the line the calibration predicts. Raise it only for a poor calibration.

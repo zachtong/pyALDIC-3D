@@ -95,8 +95,12 @@ Codes: `green_lagrange`, `infinitesimal`, `almansi`.
 
 The **Coordinate system** combo sets the frame the strain tensor is reported in:
 
-- **Surface tangent plane** (`local`, default) — a per-node fitted tangent plane;
-  the natural surface frame.
+- **Surface tangent plane** (`local`, default) — a per-node tangent plane fitted
+  to the reference surface by orthogonal regression (the plane closest to the
+  points measured normal to it), so the strain does not change when rigid-body
+  motion is removed or kept, even on a steep or curved surface. Its axes: z is
+  the surface normal pointing towards the cameras, x is the left camera's +X
+  projected onto the plane, and y = z × x points **up** the image.
 - **Left camera frame** (`camera0`) — the fixed world/left-camera frame.
 - **Custom (3 points)** (`specific`) — a fixed specimen frame you define with the
   **Pick 3 points…** button (enabled only in this mode). Picking jumps to the
@@ -118,6 +122,17 @@ Trimming does **not** blank the strain arrays. Values stay dense; a per-frame
 boolean `strain_valid` (edge-trim ∪ crack-trim) marks what to show — the
 reference view applies frame-0 validity, the deformed view frame-*k* validity.
 Exports honour the same mask (see [Exporting](12-export.md)).
+
+### Fill gaps in the ROI
+
+When the measured points cover the ROI in patches (a surface that correlates
+poorly in places), many strain windows lack support and the strain map is
+nearly empty. **Fill gaps in the ROI** (off by default; config
+`[strain].fill_gaps = true`) first interpolates the reference position and the
+displacement of every ROI node without a measured point (smooth interpolation
+inside the measured area, a thin-plate spline at its rim), so every ROI node
+gets a strain value. Displacement results are not changed. The filled nodes
+are interpolated, not measured: exports mark them in `strain_filled`.
 
 ### Strain field smoothing
 

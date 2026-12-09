@@ -9,6 +9,65 @@ GitHub release notes for a tag are this file's section for that version.
 
 ## [Unreleased]
 
+Found on a hydrogel heated under two cameras with a 37° stereo angle and a
+glossy surface: the first left/right match failed without a starting point,
+the strain map was nearly empty, the strain changed with rigid-body motion at
+the specimen's rounded edge, and failed points reached the exported results.
+
+### Changed
+
+- **The first left/right match works without a starting point on wide-baseline
+  rigs.** With *FFT* as the initial guess (or *Starting Points* with none
+  placed), probe patches matched over the whole right image locked onto
+  look-alikes far off their epipolar lines, and the run matched 0 points (true
+  disparity −672 px). The probes are now matched along their epipolar lines and
+  the positions most of them agree on centre the search; the hydrogel run now
+  matches the same points as with a placed starting point.
+- **Weaker left/right matches are kept when they lie on the surface.** A match
+  between the Stereo check (0.6) and the new **Weak-match check** (default 1.0;
+  `[matching].stereo_weak_znssd_max`) is kept when its 3D point lies on the
+  local surface of the stronger matches around it. On the hydrogel, whose glare
+  differed between the two views, 69 % of the ROI got a 3D point instead of
+  38 %, with the same surface smoothness as the strong matches.
+- **Strain no longer changes with rigid-body motion on steep or curved
+  surfaces.** The surface tangent plane is now fitted by orthogonal regression;
+  the previous fit left the reference surface sloped in its own frame at a
+  rounded edge, where εyy read 0.3 % or 3.0 % depending on whether a 1.3° tilt
+  was removed. Flat regions are unchanged.
+- **Rigid-body motion removal ignores failed points.** Points whose
+  displacement breaks sharply from their neighbours are left out of the fit
+  (not out of the results); 17 failed points had tilted one frame's fit by 7.1°
+  instead of 1.0°.
+- **Failed triangulations are removed in every run.** Positions whose left and
+  right rays miss each other by more than 5 px are dropped whether or not the
+  result checks are on; genuine points stay below 1 px.
+- **With the 2D engine al-dic 1.2, *Starting Points* and *FFT* seed every frame
+  with the FFT search**, so Temporal Search and Auto-expand now grey out only
+  for *Previous frame* in an accumulative run, and the FFT tooltip no longer
+  suggests the frame-1 left/right match uses FFT. Requires `al-dic>=1.2.0,<1.3`.
+- **Animations keep one colorbar.** With *Auto* range a field gets one colour
+  range for the whole animation instead of a new one every frame. MP4 files are
+  written as H.264 when OpenCV can encode it, so browsers and presentation
+  software open them.
+- **Colorbar labels are no longer cut off.** Long tick labels such as strain
+  fractions (−0.00125) were clipped at the strip's edge; the strip now widens to
+  fit them.
+
+### Added
+
+- **Fill gaps in the ROI** (Strain window; `[strain].fill_gaps`): interpolates
+  ROI nodes without a measured point before the strain fit, so a patchy field
+  gives a full strain map (hydrogel: 688 instead of 83 of 826 nodes with a
+  strain value). Filled nodes are flagged in exports (`strain_filled`).
+- **Animation export options:** all fields side by side in one video, the
+  coordinate axes of each field drawn on it, and cropping to the ROI at full
+  image resolution.
+- **Displacement in the strain's axes:** npz/mat exports carry `strain_frames`
+  (each node's strain axes) and `U_strain_frame` (the displacement along them),
+  and the parameters file records the starting points, the disparity offset,
+  the ROI mask file and the image lists, so a run can be repeated exactly
+  (`roi_nodes` marks the ROI's nodes).
+
 ## [1.5.0] — 2026-11-26
 
 Ready for a lab's own experiments. Chessboard calibration takes seconds
