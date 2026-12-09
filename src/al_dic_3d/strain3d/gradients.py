@@ -413,6 +413,45 @@ def _fit_numba(
     return [(int(idx_map[pos]), idx_map[nbr[pos, : counts[pos]]]) for pos in np.flatnonzero(degen)]
 
 
+def local_frames(
+    ref_2d: NDArray[np.float64],
+    ref_3d: NDArray[np.float64],
+    vsg_radius: float,
+    *,
+    coordinate: str = "local",
+    specimen_R: NDArray[np.float64] | None = None,
+    min_neighbors: int = MIN_NEIGHBORS,
+) -> NDArray[np.float64]:
+    """Per-node ``(n, 3, 3)`` frames ``[x_hat, y_hat, z_hat]`` the strain is reported in.
+
+    ``"local"``: the tangent frame of each node's reference VSG window (the
+    orthogonal-regression plane of :func:`fit_gradients`, over the nodes with a
+    reference point); ``"camera0"``: the world (left-camera) axes;
+    ``"specific"``: ``specimen_R``. ``NaN`` for nodes without a reference point
+    or, in ``"local"`` mode, with fewer than ``min_neighbors`` window nodes.
+    Projecting a displacement onto these columns gives its components in the
+    same axes as that node's strain.
+    """
+    ref_2d = np.asarray(ref_2d, dtype=np.float64).reshape(-1, 2)
+    ref_3d = np.asarray(ref_3d, dtype=np.float64).reshape(-1, 3)
+    n = ref_2d.shape[0]
+    out = np.full((n, 3, 3), np.nan)
+    finite = np.isfinite(ref_2d).all(1) & np.isfinite(ref_3d).all(1)
+    if coordinate == "camera0":
+        out[finite] = np.eye(3)
+        return out
+    if coordinate == "specific" and specimen_R is not None:
+        out[finite] = np.asarray(specimen_R, dtype=np.float64)
+        return out
+    if finite.sum() < min_neighbors:
+        return out
+    idx_map, nbr, counts = _neighbor_table(ref_2d, finite, vsg_radius, None)
+    pts = ref_3d[finite]
+    for row in np.flatnonzero(counts >= min_neighbors):
+        out[idx_map[row]] = _local_frame(pts[nbr[row, : counts[row]]])
+    return out
+
+
 def fit_gradients(
     ref_2d: NDArray[np.float64],
     ref_3d: NDArray[np.float64],

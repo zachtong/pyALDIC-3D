@@ -22,7 +22,12 @@ from numpy.typing import NDArray
 
 from al_dic_3d.strain3d import kernels
 from al_dic_3d.strain3d.edgetrim import edge_trim_mask
-from al_dic_3d.strain3d.gradients import MIN_NEIGHBORS, fit_gradients, strain_tensor
+from al_dic_3d.strain3d.gradients import (
+    MIN_NEIGHBORS,
+    fit_gradients,
+    local_frames,
+    strain_tensor,
+)
 from al_dic_3d.strain3d.model import STRAIN_FIELDS, StrainResult3D
 
 if TYPE_CHECKING:
@@ -278,4 +283,14 @@ def compute_surface_strain(
         if progress_cb is not None:
             progress_cb((k + 1) / n_frames, f"strain frame {k + 1}/{n_frames}")
 
-    return StrainResult3D(**fields, n_trimmed=n_trimmed, strain_valid=strain_valid, filled=filled)
+    frames = local_frames(
+        ref_2d,
+        ref_3d,
+        vsg_radius,
+        coordinate=coordinate,
+        specimen_R=specimen_R,
+        min_neighbors=min_neighbors,
+    )
+    return StrainResult3D(
+        **fields, n_trimmed=n_trimmed, strain_valid=strain_valid, filled=filled, frames=frames
+    )

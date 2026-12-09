@@ -719,6 +719,11 @@ def run_pipeline(
         # strain/rendering (item 5 GUI indicator reads this).
         "crack_aware": bool(crack_aware),
         "image_size": (img_h, img_w),
+        # Left-camera focal length (px): a reference point at depth Z (mm) spans
+        # Z / left_focal_px mm per pixel (exports' mm_per_px).
+        "left_focal_px": float(
+            np.mean([rig.cameras[cfg.cam_left].fx, rig.cameras[cfg.cam_left].fy])
+        ),
         "base_dir": str(seq_base),
         # Fix batch V: what was actually run. Exports / display read these, not
         # the project draft (which the user may have edited since).

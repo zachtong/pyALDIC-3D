@@ -57,6 +57,10 @@ class StrainResult3D:
     # :func:`~al_dic_3d.strain3d.compute.compute_surface_strain`). ``None`` when no
     # filling was requested.
     filled: NDArray[np.bool_] | None = None
+    # ``(n_pts, 3, 3)`` per-node frames ``[x_hat, y_hat, z_hat]`` the strain is
+    # reported in (:func:`~al_dic_3d.strain3d.gradients.local_frames`): exports
+    # project the displacement onto them so both share one set of axes.
+    frames: NDArray[np.float64] | None = None
 
     def __post_init__(self) -> None:
         shape = self.exx.shape
@@ -70,6 +74,8 @@ class StrainResult3D:
             raise ValueError(f"strain_valid shape {self.strain_valid.shape} != {shape}")
         if self.filled is not None and self.filled.shape != shape:
             raise ValueError(f"filled shape {self.filled.shape} != {shape}")
+        if self.frames is not None and self.frames.shape != (shape[1], 3, 3):
+            raise ValueError(f"frames shape {self.frames.shape} != {(shape[1], 3, 3)}")
 
     @property
     def n_frames(self) -> int:
