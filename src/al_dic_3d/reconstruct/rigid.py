@@ -21,6 +21,7 @@ out-of-plane slopes and the other strain measures are not.
 
 from __future__ import annotations
 
+import warnings
 from dataclasses import dataclass
 
 import numpy as np
@@ -42,6 +43,19 @@ FIT_DEGENERATE = "degenerate"
 #: Second over first principal spread of the subset below which the points are
 #: treated as collinear: a rotation about that line is then undetermined.
 COLLINEAR_TOL = 1e-3
+
+#: Gross failures are left out of the fit (never out of the result): a point
+#: whose displacement differs from the median of its nearest reference
+#: neighbours by more than this many times their spread (+ ``GROSS_EPS_MM``) in
+#: any component. A failed triangulation 1-110 mm off (hydrogel run, image 270)
+#: otherwise tilted the fit by 7 deg instead of 1.4; a smooth field, however
+#: strong, stays within a few spreads of its neighbours.
+GROSS_Z = 10.0
+GROSS_EPS_MM = 0.02
+GROSS_NEIGHBOURS = 8
+#: Never leave out more than this share of a frame's points: beyond it the
+#: motion is not rigid-dominated and the plain least-squares fit is kept.
+MAX_TRIM_FRACTION = 0.2
 
 
 @dataclass(frozen=True)
@@ -126,6 +140,7 @@ def fit_rigid_motion(
     rotation[0], translation[0], shift[0], rms[0] = np.eye(3), 0.0, 0.0, 0.0
     n_used[0] = int(ref_ok.sum())
 
+    table = _neighbour_table(ref, ref_ok)
     for k in range(1, n_frames):
         use = ref_ok & np.isfinite(pts[k]).all(axis=1)
         n_used[k] = int(use.sum())
@@ -134,6 +149,14 @@ def fit_rigid_motion(
         status.append(state)
         if state != FIT_OK:
             continue
+        gross = _gross(pts[k] - ref, use, table)
+        if 0 < gross.sum() <= MAX_TRIM_FRACTION * use.sum():
+            kept = use & ~gross
+            rot2, t2, state2 = _fit_frame(ref[kept], pts[k][kept], mode)
+            if state2 == FIT_OK:
+                rot, t = rot2, t2
+                a, b = ref[kept], pts[k][kept]
+                n_used[k] = int(kept.sum())
         rotation[k], translation[k] = rot, t
         shift[k] = b.mean(axis=0) - a.mean(axis=0)
         resid = b - (a @ rot.T + t)
@@ -189,6 +212,36 @@ def _subset(node_mask: NDArray[np.bool_] | None, n_pts: int) -> NDArray[np.bool_
     if sel.shape != (n_pts,):
         raise ValueError(f"node_mask must be ({n_pts},), got {sel.shape}")
     return sel
+
+
+def _neighbour_table(ref: NDArray[np.float64], ok: NDArray[np.bool_]) -> NDArray[np.int64]:
+    """``(n, k)`` nearest reference neighbours among ``ok`` nodes (-1 = none)."""
+    from scipy.spatial import cKDTree
+
+    n = ref.shape[0]
+    table = np.full((n, GROSS_NEIGHBOURS), -1, dtype=np.int64)
+    idx = np.flatnonzero(ok)
+    if idx.size < 2:
+        return table
+    k = min(GROSS_NEIGHBOURS + 1, idx.size)
+    _, nb = cKDTree(ref[idx]).query(ref[idx], k=k)
+    table[idx, : k - 1] = idx[np.asarray(nb).reshape(idx.size, k)[:, 1:]]
+    return table
+
+
+def _gross(
+    disp: NDArray[np.float64], use: NDArray[np.bool_], table: NDArray[np.int64]
+) -> NDArray[np.bool_]:
+    """Nodes of ``use`` whose displacement breaks from their neighbours' (see GROSS_Z)."""
+    nb = np.where(table >= 0, table, 0)
+    d_nb = disp[nb]  # (n, k, 3)
+    d_nb[(table < 0) | ~use[nb]] = np.nan
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)  # all-NaN neighbourhoods
+        med = np.nanmedian(d_nb, axis=1)
+        spread = np.nanmedian(np.abs(d_nb - med[:, None, :]), axis=1)
+        score = np.max(np.abs(disp - med) / (spread + GROSS_EPS_MM), axis=1)
+    return use & np.isfinite(score) & (score > GROSS_Z)
 
 
 def _fit_frame(
