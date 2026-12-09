@@ -175,3 +175,38 @@ def test_compute_surface_strain_identical_between_engines(monkeypatch):
     without = compute_surface_strain(rec, ref_2d, strain_size=5, winstepsize=16)
     for name in STRAIN_FIELDS:
         _assert_equiv(getattr(with_numba, name), getattr(without, name))
+
+
+@pytest.mark.parametrize("engine", ["batched", "numba", "loop"])
+def test_strain_on_a_steep_curved_surface_ignores_rigid_rotation(engine):
+    # Hydrogel run: at the rounded gel edge the old Z = aX + bY + c plane left the
+    # reference a slope of -0.7 to -1.2 in its own frame, and eyy changed from
+    # 0.3 % to 3.0 % when the 1.3 deg rigid tilt was removed. The tangent plane
+    # is now the orthogonal-regression plane: strain must not see rigid motion.
+    from al_dic_3d.strain3d.gradients import strain_tensor
+
+    ii, jj = np.meshgrid(np.arange(25.0), np.arange(25.0))
+    ref_2d = np.column_stack([ii.ravel() * 8.0, jj.ravel() * 8.0])
+    x, y = ii.ravel() * 0.5, jj.ravel() * 0.5
+    z = 245.0 + 1.5 * y + 0.08 * (y - 6.0) ** 2 + 0.02 * x * y  # steep and curved
+    p0 = np.column_stack([x, y, z])
+    d = np.column_stack([0.02 * x, 0.01 * y + 0.002 * x, -0.03 * np.hypot(x - 6, y - 6)])
+    th = np.deg2rad(1.3)
+    rot = np.array([[1, 0, 0], [0, np.cos(th), -np.sin(th)], [0, np.sin(th), np.cos(th)]])
+    p1 = p0 + d
+    p1r = (p1 - p1.mean(0)) @ rot.T + p1.mean(0) + np.array([0.1, 0.3, -0.45])
+    out = []
+    for pk in (p1, p1r):
+        if engine == "loop":
+            coef = _fit_gradients_loop(ref_2d, p0, pk - p0, 16.5)
+        else:
+            coef = fit_gradients(ref_2d, p0, pk - p0, 16.5, engine=engine)
+        out.append(strain_tensor(coef)["eyy"])
+    assert np.isfinite(out[0]).sum() > 500
+    np.testing.assert_allclose(out[0], out[1], atol=1e-9)
+
+
+def test_kernel_and_gradients_share_the_plane_gate():
+    from al_dic_3d.strain3d import gradients
+
+    assert kernels._PLANE_RCOND == gradients._PLANE_RCOND
