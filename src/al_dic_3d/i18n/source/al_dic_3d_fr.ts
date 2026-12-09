@@ -4165,7 +4165,7 @@ n'en dépend pas ; le déplacement et les pentes ∂w/∂x, ∂w/∂y, si.</tran
 <context>
     <name>StrainParamPanel3D</name>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="81"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="82"/>
         <source>Side length, in pixels, of the square window around each node used to fit the local displacement gradient (the virtual strain gauge).
 
 • Larger window → smoother strain, lower spatial resolution.
@@ -4178,32 +4178,32 @@ n'en dépend pas ; le déplacement et les pentes ∂w/∂x, ∂w/∂y, si.</tran
 • Doit couvrir au moins 3×3 nœuds : utilisez ≥ 2 × espacement des nœuds + 1 px.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="89"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="90"/>
         <source>Strain window</source>
         <translation>Fenêtre VSG</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="101"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="102"/>
         <source>Number of mesh nodes per axis inside the square strain window — the local plane fit uses every valid node in it. The mm size maps the pixel window through the median 3D spacing of adjacent nodes on the reference surface.</source>
         <translation>Nombre de nœuds du maillage par axe dans la fenêtre de déformation carrée — l'ajustement de plan local utilise tous les nœuds valides qu'elle contient. La taille en mm convertit la fenêtre en pixels via la médiane de l'espacement 3D des nœuds adjacents sur la surface de référence.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="119"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
         <source>Green-Lagrange (default)</source>
         <translation>Green-Lagrange (défaut)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="121"/>
         <source>Infinitesimal</source>
         <translation>Infinitésimal</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="124"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="125"/>
         <source>Almansi (Eulerian, true tensor)</source>
         <translation>Almansi (eulérien, tenseur exact)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="128"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="129"/>
         <source>Finite-strain measure derived from the SAME displacement-
 gradient fit, in the same tangent frame:
 Green-Lagrange E = ½(FᵀF − I) — finite strain, reference
@@ -4224,12 +4224,12 @@ formule « Euler-Almansi » linéarisée par axe de l'app 2D
 (1/(1−∂u/∂x)−1, …), qui diffère d'environ 22 % à 10 % de déformation.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="139"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="140"/>
         <source>Strain type</source>
         <translation>Type de déformation</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="148"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="149"/>
         <source>Hides low-confidence strain near invalid or missing nodes, where
 the strain window loses support on one side and the local plane
 fit becomes unreliable.
@@ -4246,32 +4246,52 @@ sur la grille de référence).
 1,00 = le plus strict. Le déplacement n'est jamais affecté.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="161"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="162"/>
         <source>Trim low-confidence edges</source>
         <translation>Rogner les bords peu fiables</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="188"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="176"/>
+        <source>Fill gaps in the ROI</source>
+        <translation>Combler les lacunes de la ROI</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="180"/>
+        <source>Interpolates the reference position and displacement of every
+ROI node without a measured point (smooth interpolation inside
+the measured area, thin-plate spline at its rim) before the
+strain fit, so every ROI node gets a strain value.
+Filled nodes are interpolated, not measured; the export marks
+them (strain_filled). Displacement is never changed.</source>
+        <translation>Interpole la position de référence et le déplacement de chaque nœud
+de la ROI sans point mesuré (interpolation lisse à l'intérieur de la
+zone mesurée, spline plaque mince sur son bord) avant l'ajustement
+de la déformation, afin que chaque nœud de la ROI ait une valeur.
+Les nœuds comblés sont interpolés, non mesurés ; l'export les
+signale (strain_filled). Le déplacement n'est jamais modifié.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="205"/>
         <source>Off</source>
         <translation>Désactivé</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="189"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="206"/>
         <source>Light (σ = 0.5 × step)</source>
         <translation>Léger (σ = 0,5 × step)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="190"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="207"/>
         <source>Medium (σ = 1 × step)</source>
         <translation>Moyen (σ = 1 × step)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="191"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
         <source>Strong (σ = 2 × step) ⚠</source>
         <translation>Fort (σ = 2 × step) ⚠</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="197"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="214"/>
         <source>Gaussian smoothing of the displacement field before the gradient fit.
 σ is the kernel width; step = DIC node spacing.
   Light  (0.5 × step): subtle, preserves fine features.
@@ -4284,77 +4304,77 @@ sur la grille de référence).
   Fort (2 × step) ⚠ : agressif, peut estomper les vrais gradients.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="204"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="221"/>
         <source>Strain field smoothing</source>
         <translation>Lissage du champ de déformation</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="225"/>
         <source>Surface tangent plane</source>
         <translation>Plan tangent à la surface</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="209"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="226"/>
         <source>Left camera frame</source>
         <translation>Repère de la caméra gauche</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="210"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="227"/>
         <source>Custom (3 points)</source>
         <translation>Personnalisé (3 points)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="213"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="230"/>
         <source>Per-node tangent plane fitted to the reference surface: z is the surface normal pointing toward the camera, x is the left-camera +X projected onto the plane, y = z × x. The right default for curved specimens.</source>
         <translation>Plan tangent ajusté nœud par nœud à la surface de référence : z est la normale à la surface orientée vers la caméra, x la projection du +X de la caméra gauche sur le plan, y = z × x. Le bon choix par défaut pour les éprouvettes courbes.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="219"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="236"/>
         <source>Report strain in the fixed left-camera (world) axes. Meaningful for flat specimens aligned with the image plane.</source>
         <translation>Exprimer la déformation dans les axes fixes de la caméra gauche (monde). Pertinent pour les éprouvettes planes alignées avec le plan image.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="223"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="240"/>
         <source>A fixed specimen frame built from 3 picked points on the reference image: Origin, a point along +X, and a point on the +Y side.</source>
         <translation>Un repère éprouvette fixe construit à partir de 3 points choisis sur l'image de référence : l'origine, un point le long de +X et un point du côté +Y.</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="241"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="258"/>
         <source>Coordinate system</source>
         <translation>Système de coordonnées</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="246"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="263"/>
         <source>Pick 3 points…</source>
         <translation>Choisir 3 points…</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="251"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="268"/>
         <source>Click three points on the reference image: the Origin, a point along +X, then a point on the +Y side. Each click snaps to the nearest valid mesh node. Enabled only for Custom (3 points).</source>
         <translation>Cliquez trois points sur l'image de référence : l'origine, un point le long de +X, puis un point du côté +Y. Chaque clic s'accroche au nœud de maillage valide le plus proche. Actif uniquement en « Personnalisé (3 points) ».</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="307"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="326"/>
         <source>Trimmed: {0} nodes ({1}%)</source>
         <translation>Rognés : {0} nœuds ({1}%)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="315"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="334"/>
         <source>Crack-aware: ROI barrier honored (mesh, strain, render)</source>
         <translation>Sensible aux fissures : barrière ROI respectée (maillage, déformation, rendu)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="405"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="424"/>
         <source>Strain window ≈ {0}×{1} nodes</source>
         <translation>Fenêtre VSG ≈ {0}×{1} nœuds</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="409"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="428"/>
         <source>≈ {0} × {1} mm</source>
         <translation>≈ {0} × {1} mm</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="419"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="438"/>
         <source>⚠ Window radius ({0} px) &lt; node spacing ({1} px); the plane fit needs a 3×3 node gauge. Use ≥ {2} px.</source>
         <translation>⚠ Rayon de fenêtre ({0} px) &lt; espacement des nœuds ({1} px) ; l'ajustement de plan requiert une jauge de 3×3 nœuds. Utilisez ≥ {2} px.</translation>
     </message>

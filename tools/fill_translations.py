@@ -5152,6 +5152,10 @@ for _loc, _entries in _load_batch_file("i18n_batch_audit.py").items():
 for _loc, _entries in _load_batch_file("i18n_batch_calib_setup.py").items():
     TRANSLATIONS[_loc].update(_entries)
 
+# Strain window gap filling (hydrogel post-processing, 2026-12-09).
+for _loc, _entries in _load_batch_file("i18n_batch_fill.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
 
 def main() -> int:
     ok = True

@@ -4141,7 +4141,7 @@ by it; the displacement and the slopes ∂w/∂x, ∂w/∂y are not.</source>
 <context>
     <name>StrainParamPanel3D</name>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="81"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="82"/>
         <source>Side length, in pixels, of the square window around each node used to fit the local displacement gradient (the virtual strain gauge).
 
 • Larger window → smoother strain, lower spatial resolution.
@@ -4154,32 +4154,32 @@ by it; the displacement and the slopes ∂w/∂x, ∂w/∂y are not.</source>
 • 至少需涵蓋 3×3 個節點：請使用 ≥ 2 × 節點間距 + 1 px。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="89"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="90"/>
         <source>Strain window</source>
         <translation>應變窗（VSG）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="101"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="102"/>
         <source>Number of mesh nodes per axis inside the square strain window — the local plane fit uses every valid node in it. The mm size maps the pixel window through the median 3D spacing of adjacent nodes on the reference surface.</source>
         <translation>方形應變窗內每個座標軸方向涵蓋的網格節點數——局部平面擬合會使用窗內的所有有效節點。毫米尺寸透過參考表面上相鄰節點三維間距的中位數將像素視窗換算為實體尺寸。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="119"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
         <source>Green-Lagrange (default)</source>
         <translation>Green-Lagrange（預設）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="120"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="121"/>
         <source>Infinitesimal</source>
         <translation>無窮小應變</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="124"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="125"/>
         <source>Almansi (Eulerian, true tensor)</source>
         <translation>Almansi（歐拉，真實張量）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="128"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="129"/>
         <source>Finite-strain measure derived from the SAME displacement-
 gradient fit, in the same tangent frame:
 Green-Lagrange E = ½(FᵀF − I) — finite strain, reference
@@ -4197,12 +4197,12 @@ Almansi（歐拉，真實張量）e = ½(I − F⁻ᵀF⁻¹) — 變形組態�
 公式（1/(1−∂u/∂x)−1, …），後者在 10% 應變時相差約 22%。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="139"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="140"/>
         <source>Strain type</source>
         <translation>應變類型</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="148"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="149"/>
         <source>Hides low-confidence strain near invalid or missing nodes, where
 the strain window loses support on one side and the local plane
 fit becomes unreliable.
@@ -4217,32 +4217,52 @@ on the reference grid).
 位移不受影響。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="161"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="162"/>
         <source>Trim low-confidence edges</source>
         <translation>裁剪低可信度邊緣</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="188"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="176"/>
+        <source>Fill gaps in the ROI</source>
+        <translation>填補 ROI 內的空缺</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="180"/>
+        <source>Interpolates the reference position and displacement of every
+ROI node without a measured point (smooth interpolation inside
+the measured area, thin-plate spline at its rim) before the
+strain fit, so every ROI node gets a strain value.
+Filled nodes are interpolated, not measured; the export marks
+them (strain_filled). Displacement is never changed.</source>
+        <translation>在應變擬合之前，對 ROI 內每個沒有量測點的節點內插出參考位置和位移
+（量測區域內部用平滑內插，邊緣用薄板樣條），
+使每個 ROI 節點都有應變值。
+補出的節點是內插得到的，不是量測值；
+匯出檔中會標記它們（strain_filled）。
+位移結果不會被改變。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="205"/>
         <source>Off</source>
         <translation>關閉</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="189"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="206"/>
         <source>Light (σ = 0.5 × step)</source>
         <translation>輕度（σ = 0.5 × step）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="190"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="207"/>
         <source>Medium (σ = 1 × step)</source>
         <translation>中等（σ = 1 × step）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="191"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
         <source>Strong (σ = 2 × step) ⚠</source>
         <translation>強（σ = 2 × step）⚠</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="197"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="214"/>
         <source>Gaussian smoothing of the displacement field before the gradient fit.
 σ is the kernel width; step = DIC node spacing.
   Light  (0.5 × step): subtle, preserves fine features.
@@ -4255,77 +4275,77 @@ on the reference grid).
   強（2 × step）⚠：激進，可能模糊真實梯度。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="204"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="221"/>
         <source>Strain field smoothing</source>
         <translation>應變場平滑</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="208"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="225"/>
         <source>Surface tangent plane</source>
         <translation>表面切平面</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="209"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="226"/>
         <source>Left camera frame</source>
         <translation>左相機座標系</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="210"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="227"/>
         <source>Custom (3 points)</source>
         <translation>自訂（三點）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="213"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="230"/>
         <source>Per-node tangent plane fitted to the reference surface: z is the surface normal pointing toward the camera, x is the left-camera +X projected onto the plane, y = z × x. The right default for curved specimens.</source>
         <translation>對參考曲面逐節點擬合的切平面：z 為指向相機的表面法線，x 為左相機 +X 在該平面上的投影，y = z × x。曲面試樣的最佳預設選擇。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="219"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="236"/>
         <source>Report strain in the fixed left-camera (world) axes. Meaningful for flat specimens aligned with the image plane.</source>
         <translation>在固定的左相機（世界）座標軸中回報應變。適用於與像平面對齊的平面試樣。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="223"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="240"/>
         <source>A fixed specimen frame built from 3 picked points on the reference image: Origin, a point along +X, and a point on the +Y side.</source>
         <translation>由參考影像上拾取的 3 個點構建的固定試樣座標系：原點、+X 方向上的一點、以及 +Y 一側的一點。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="241"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="258"/>
         <source>Coordinate system</source>
         <translation>座標系</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="246"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="263"/>
         <source>Pick 3 points…</source>
         <translation>拾取 3 個點…</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="251"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="268"/>
         <source>Click three points on the reference image: the Origin, a point along +X, then a point on the +Y side. Each click snaps to the nearest valid mesh node. Enabled only for Custom (3 points).</source>
         <translation>在參考影像上依次點擊三個點：原點、+X 方向上的一點、+Y 一側的一點。每次點擊都會吸附到最近的有效網格節點。僅在「自訂（3 點）」模式下可用。</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="307"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="326"/>
         <source>Trimmed: {0} nodes ({1}%)</source>
         <translation>已裁剪：{0} 個節點 ({1}%)</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="315"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="334"/>
         <source>Crack-aware: ROI barrier honored (mesh, strain, render)</source>
         <translation>裂紋感知：已遵循 ROI 屏障（網格、應變、算繪）</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="405"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="424"/>
         <source>Strain window ≈ {0}×{1} nodes</source>
         <translation>應變窗 ≈ {0}×{1} 個節點</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="409"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="428"/>
         <source>≈ {0} × {1} mm</source>
         <translation>≈ {0} × {1} mm</translation>
     </message>
     <message>
-        <location filename="../../gui/widgets/strain_param_panel.py" line="419"/>
+        <location filename="../../gui/widgets/strain_param_panel.py" line="438"/>
         <source>⚠ Window radius ({0} px) &lt; node spacing ({1} px); the plane fit needs a 3×3 node gauge. Use ≥ {2} px.</source>
         <translation>⚠ 視窗半徑（{0} px）&lt; 節點間距（{1} px）；平面擬合至少需要 3×3 節點的應變計。請使用 ≥ {2} px。</translation>
     </message>

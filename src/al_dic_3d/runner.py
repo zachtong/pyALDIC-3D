@@ -151,6 +151,9 @@ class RunConfig:
     compute_strain: bool = False
     strain_size: int = 5
     strain_smooth_sigma: float = 0.0
+    # Interpolate ROI nodes without a measured point before the strain fit
+    # ([strain].fill_gaps; the GUI's Strain window has the same switch).
+    strain_fill_gaps: bool = False
     # Rigid-body-motion removal after reconstruction (al_dic_3d.run_rigid):
     # "off" | "translation" | "rigid"; the optional region mask (left frame 1,
     # > 0 = fit here) limits the fit. TOML: [rigid_motion].mode / .region_mask.
@@ -304,6 +307,7 @@ def load_config(path: str | Path) -> RunConfig:
         compute_strain=bool(strain.get("enabled", False)),
         strain_size=int(strain.get("strain_size", 5)),
         strain_smooth_sigma=float(strain.get("smooth_sigma", 0.0)),
+        strain_fill_gaps=bool(strain.get("fill_gaps", False)),
         rigid_motion_mode=rbm_mode,
         rigid_motion_region=rbm_region,
         ignore_memory_check=bool(
@@ -684,6 +688,7 @@ def run_pipeline(
                 edge_trim_alpha=0.7 if crack_aware else 0.0,
                 progress_cb=progress,  # P3.5: per-frame ticks + cooperative cancel
                 stop_event=stop,
+                fill_nodes=roi_nodes if cfg.strain_fill_gaps else None,
             )
         except RuntimeError as exc:
             if "cancelled" not in str(exc):

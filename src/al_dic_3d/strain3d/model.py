@@ -51,6 +51,12 @@ class StrainResult3D:
     # frame-0 validity while the deformed view applies frame-k validity. ``None``
     # when trimming was disabled (all nodes valid).
     strain_valid: NDArray[np.bool_] | None = None
+    # Gap filling (hydrogel run): per-frame, per-node ``(n_frames, n_pts)`` bool,
+    # ``True`` where the node had no measured point and its reference position /
+    # displacement were interpolated before the strain fit (``fill_nodes`` of
+    # :func:`~al_dic_3d.strain3d.compute.compute_surface_strain`). ``None`` when no
+    # filling was requested.
+    filled: NDArray[np.bool_] | None = None
 
     def __post_init__(self) -> None:
         shape = self.exx.shape
@@ -62,6 +68,8 @@ class StrainResult3D:
                 raise ValueError(f"field {name!r} shape {arr.shape} != {shape}")
         if self.strain_valid is not None and self.strain_valid.shape != shape:
             raise ValueError(f"strain_valid shape {self.strain_valid.shape} != {shape}")
+        if self.filled is not None and self.filled.shape != shape:
+            raise ValueError(f"filled shape {self.filled.shape} != {shape}")
 
     @property
     def n_frames(self) -> int:

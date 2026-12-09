@@ -371,6 +371,7 @@ CONFIG_DISTINCTIVE: dict[str, object] = {
     "compute_strain": True,
     "strain_size": 11,
     "strain_smooth_sigma": 1.5,
+    "strain_fill_gaps": True,
     "rigid_motion_mode": "rigid",
     "rigid_motion_region": Path("out") / "rigid_motion_region.png",
     "ignore_memory_check": True,
