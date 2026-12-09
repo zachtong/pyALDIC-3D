@@ -416,6 +416,14 @@ def _mask_bbox(mask: NDArray[np.bool_]) -> tuple[int, int, int, int]:
     return int(xs.min()), int(xs.max()), int(ys.min()), int(ys.max())
 
 
+#: Ray-mismatch (reprojection) ceiling applied to EVERY run, quality gate or
+#: not: beyond it the left and right rays of a position miss each other and the
+#: "point" is a failed triangulation (hydrogel run: 1-243 px, 2-110 mm off;
+#: genuine positions there p99.9 0.7 px). The optional quality gate adds the
+#: stricter ``reproj_max_px``.
+GROSS_REPROJ_PX = 5.0
+
+
 def run_pipeline(
     cfg: RunConfig,
     progress: ProgressFn | None = None,
@@ -625,18 +633,19 @@ def run_pipeline(
         cs = apply_znssd_gate(cs, cfg.znssd_max)
         gates["znssd_demoted"] = n0 - _n_valid_pairs(cs)
     rec = reconstruct_correspondence(cs, rig, cam_left=cfg.cam_left, cam_right=cfg.cam_right)
+    cams = [rig.cameras[cfg.cam_left], rig.cameras[cfg.cam_right]]
+    focals = [f for c in cams for f in (c.fx, c.fy)]
+    px_to_norm = 1.0 / float(np.mean(focals))
+    # Always on: a position whose left and right rays miss each other by more
+    # than GROSS_REPROJ_PX is a failed triangulation, not a measurement.
+    n0 = _n_valid_positions(rec.points)
+    rec = apply_reproj_gate(rec, GROSS_REPROJ_PX * px_to_norm)
     if cfg.quality_gate:
-        focals = [
-            f
-            for cam in (cfg.cam_left, cfg.cam_right)
-            for f in (rig.cameras[cam].fx, rig.cameras[cam].fy)
-        ]
-        max_reproj_norm = cfg.reproj_max_px / float(np.mean(focals))  # px -> normalized
-        n0 = _n_valid_positions(rec.points)
-        rec = apply_reproj_gate(rec, max_reproj_norm)
-        n1 = _n_valid_positions(rec.points)
+        rec = apply_reproj_gate(rec, cfg.reproj_max_px * px_to_norm)
+    n1 = _n_valid_positions(rec.points)
+    gates["reproj_demoted"] = n0 - n1
+    if cfg.quality_gate:
         rec = remove_3d_outliers(rec, ref_coords, threshold=cfg.outlier_threshold)
-        gates["reproj_demoted"] = n0 - n1
         gates["outliers_removed"] = n1 - _n_valid_positions(rec.points)
     # Rigid-motion removal (before strain, so slopes and non-GL strain see it);
     # the run summary below keeps describing the measured reconstruction.
