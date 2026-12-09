@@ -215,32 +215,72 @@ raise it only for a poor calibration; 0 turns the check off.</source>
         <translation>カラーバーを含める</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="124"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="123"/>
+        <source>All fields side by side in one video</source>
+        <translation>すべてのフィールドを 1 本の動画に並べる</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="126"/>
+        <source>Write one video per camera with every enabled field next to the
+others, each with its own colorbar, instead of one video per field.</source>
+        <translation>フィールドごとに 1 本ではなく、カメラごとに 1 本の動画に、
+有効なすべてのフィールドをそれぞれのカラーバー付きで並べて書き出します。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="131"/>
+        <source>Show coordinate axes</source>
+        <translation>座標軸を表示</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="134"/>
+        <source>Draw the axes each field is reported in, lower left: displacement
+in the left-camera frame (y down the image, z away from the camera),
+strain in its strain frame (by default y up the image, z towards
+the viewer). A dot means towards the viewer, a cross away.</source>
+        <translation>各フィールドの座標軸を左下に描きます：変位は左カメラ座標系
+（y は画像の下向き、z はカメラから遠ざかる向き）、ひずみはそのひずみ
+座標系（既定では y は画像の上向き、z は観察者向き）。
+点は観察者向き、× は観察者から遠ざかる向きを表します。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="141"/>
+        <source>Crop to the ROI</source>
+        <translation>ROI に切り抜く</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="144"/>
+        <source>Show only the region of interest and a small margin around it,
+at full image resolution, instead of the whole camera image.</source>
+        <translation>カメラ画像全体ではなく、関心領域とその周囲の小さな余白だけを
+元の画像解像度で表示します。</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="151"/>
         <source>Background</source>
         <translation>背景</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="138"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="165"/>
         <source>Export Animation</source>
         <translation>アニメーションをエクスポート</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="149"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="176"/>
         <source>Load an image sequence first (open the project in the main window).</source>
         <translation>先に画像シーケンスを読み込んでください（メインウィンドウでプロジェクトを開いてください）。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="158"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="185"/>
         <source>GIF timing has 1/100 s steps: {0} fps will play at {1} fps. Choose MP4 for faster playback.</source>
         <translation>GIF のフレーム間隔は 1/100 秒単位です：{0} fps は {1} fps で再生されます。より速い再生には MP4 を選択してください。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="178"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="205"/>
         <source>Choose an output folder first.</source>
         <translation>先に出力フォルダを選択してください。</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="182"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="209"/>
         <source>No fields enabled.</source>
         <translation>有効なフィールドがありません。</translation>
     </message>

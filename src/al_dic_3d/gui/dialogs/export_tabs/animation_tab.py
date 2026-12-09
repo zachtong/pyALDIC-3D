@@ -120,6 +120,33 @@ class AnimationTab(ExportTabBase):
         self._colorbar_check.setChecked(True)
         layout.addWidget(self._colorbar_check)
 
+        self._combine_check = QCheckBox(self.tr("All fields side by side in one video"))
+        self._combine_check.setToolTip(
+            self.tr(
+                "Write one video per camera with every enabled field next to the\n"
+                "others, each with its own colorbar, instead of one video per field."
+            )
+        )
+        layout.addWidget(self._combine_check)
+        self._axes_check = QCheckBox(self.tr("Show coordinate axes"))
+        self._axes_check.setToolTip(
+            self.tr(
+                "Draw the axes each field is reported in, lower left: displacement\n"
+                "in the left-camera frame (y down the image, z away from the camera),\n"
+                "strain in its strain frame (by default y up the image, z towards\n"
+                "the viewer). A dot means towards the viewer, a cross away."
+            )
+        )
+        layout.addWidget(self._axes_check)
+        self._crop_check = QCheckBox(self.tr("Crop to the ROI"))
+        self._crop_check.setToolTip(
+            self.tr(
+                "Show only the region of interest and a small margin around it,\n"
+                "at full image resolution, instead of the whole camera image."
+            )
+        )
+        layout.addWidget(self._crop_check)
+
         # ---- background + frame range ----
         bg_group = QGroupBox(self.tr("Background"))
         bg_layout = QVBoxLayout(bg_group)
@@ -198,6 +225,9 @@ class AnimationTab(ExportTabBase):
             colorbar_style=self._dialog.colorbar_style(),
             margin_ratio=self._dialog.margin_ratio(),
             margin_color=self._dialog.margin_color(),
+            combine_fields=self._combine_check.isChecked(),
+            show_axes=self._axes_check.isChecked(),
+            crop_to_roi=self._crop_check.isChecked(),
         )
         kwargs["frame_start"], kwargs["frame_end"] = self._range_row.frame_range()
 

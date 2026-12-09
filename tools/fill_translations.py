@@ -5164,6 +5164,10 @@ for _loc, _entries in _load_batch_file("i18n_batch_fft.py").items():
 for _loc, _entries in _load_batch_file("i18n_batch_weak.py").items():
     TRANSLATIONS[_loc].update(_entries)
 
+# Animation export: fields side by side, coordinate axes.
+for _loc, _entries in _load_batch_file("i18n_batch_anim.py").items():
+    TRANSLATIONS[_loc].update(_entries)
+
 
 def main() -> int:
     ok = True

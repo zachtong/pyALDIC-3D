@@ -215,32 +215,72 @@ raise it only for a poor calibration; 0 turns the check off.</source>
         <translation>컬러바 포함</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="124"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="123"/>
+        <source>All fields side by side in one video</source>
+        <translation>모든 필드를 한 동영상에 나란히</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="126"/>
+        <source>Write one video per camera with every enabled field next to the
+others, each with its own colorbar, instead of one video per field.</source>
+        <translation>필드마다 동영상을 만드는 대신, 카메라마다 하나의 동영상에
+활성화된 모든 필드를 각자의 컬러바와 함께 나란히 씁니다.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="131"/>
+        <source>Show coordinate axes</source>
+        <translation>좌표축 표시</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="134"/>
+        <source>Draw the axes each field is reported in, lower left: displacement
+in the left-camera frame (y down the image, z away from the camera),
+strain in its strain frame (by default y up the image, z towards
+the viewer). A dot means towards the viewer, a cross away.</source>
+        <translation>각 필드의 좌표축을 왼쪽 아래에 그립니다: 변위는 왼쪽 카메라 좌표계
+(y는 영상 아래쪽, z는 카메라에서 멀어지는 방향), 변형률은 해당 변형률
+좌표계(기본값: y는 영상 위쪽, z는 관찰자 쪽).
+점은 관찰자 쪽, 가위표는 관찰자에서 멀어지는 방향입니다.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="141"/>
+        <source>Crop to the ROI</source>
+        <translation>ROI로 자르기</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="144"/>
+        <source>Show only the region of interest and a small margin around it,
+at full image resolution, instead of the whole camera image.</source>
+        <translation>카메라 영상 전체 대신 관심 영역과 그 주변의 작은 여백만
+원본 영상 해상도로 표시합니다.</translation>
+    </message>
+    <message>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="151"/>
         <source>Background</source>
         <translation>배경</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="138"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="165"/>
         <source>Export Animation</source>
         <translation>애니메이션 내보내기</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="149"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="176"/>
         <source>Load an image sequence first (open the project in the main window).</source>
         <translation>먼저 이미지 시퀀스를 불러오세요(메인 창에서 프로젝트를 여세요).</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="158"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="185"/>
         <source>GIF timing has 1/100 s steps: {0} fps will play at {1} fps. Choose MP4 for faster playback.</source>
         <translation>GIF의 프레임 간격은 1/100초 단위입니다: {0} fps는 {1} fps로 재생됩니다. 더 빠른 재생에는 MP4를 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="178"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="205"/>
         <source>Choose an output folder first.</source>
         <translation>먼저 출력 폴더를 선택하세요.</translation>
     </message>
     <message>
-        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="182"/>
+        <location filename="../../gui/dialogs/export_tabs/animation_tab.py" line="209"/>
         <source>No fields enabled.</source>
         <translation>활성화된 필드가 없습니다.</translation>
     </message>

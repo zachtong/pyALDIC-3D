@@ -387,7 +387,8 @@ def check_colorbar() -> str:
         bar = _render_bar(120, 60, "vertical", "turbo", 0.0, 1.0, label, 9.0, "black", 100)
     except Exception as exc:  # noqa: BLE001 - report exactly what broke
         raise CheckFailed(f"colorbar rendering raised {type(exc).__name__}: {exc}") from exc
-    if bar.shape != (120, 60, 3) or float(np.asarray(bar).std()) < 1.0:
+    # The strip may grow past the requested 60 px so its labels are not cut.
+    if bar.shape[0] != 120 or bar.shape[1] < 60 or float(np.asarray(bar).std()) < 1.0:
         raise CheckFailed("the colorbar rendered blank (matplotlib Agg or mpl-data missing?)")
     img = np.full((80, 120, 3), 90, np.uint8)
     out = np.asarray(attach_colorbar(img, ColorbarStyle(), "turbo", 0.0, 1.0, label, 100))
