@@ -46,11 +46,11 @@ dependencies = [
     # (OpenCV's docs: install exactly one). 4.x and 5.x are both supported —
     # calibration/geometry.py picks undistortPointsIter on 4.x.
     "opencv-python>=4.7",
-    # pyALDIC-2D consumed as a READ-ONLY library (decision D11). 1.0.4 is the
-    # floor: from it an external mesh is trimmed from its untrimmed copy at
-    # every reference frame, so incremental runs with per-frame masks no longer
-    # lose the cells an earlier, narrower mask removed. During development an
-    # editable install of the sibling repo satisfies the same range:
+    # pyALDIC-2D consumed as a READ-ONLY library (decision D11). 1.2.0 is the
+    # floor: from it the engine honours the initial-guess mode with an external
+    # mesh (FFT on every frame for Starting Points / FFT); 1.0.4 already trims
+    # an external mesh from its untrimmed copy at every reference frame. During
+    # development an editable install of the sibling repo satisfies the range:
     #     pip install -e ../pyALDIC
     "al-dic>=1.2.0,<1.3",
     # Imported directly by this package (not only through al-dic).
